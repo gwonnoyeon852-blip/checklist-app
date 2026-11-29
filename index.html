@@ -29,8 +29,6 @@
       overflow: hidden;
     }
 
-    /* 속지 패턴 (32px 한 칸 기준) */
-    .paper-plain { background-image: none; }
     .paper-lined {
       background-image: linear-gradient(to bottom, var(--line-color, rgba(0, 0, 0, 0.09)) 1px, transparent 1px);
       background-size: 100% 32px;
@@ -48,6 +46,8 @@
       background-size: 32px 32px;
       background-position: 16px 16px;
     }
+
+    .preview-lock, .preview-lock * { pointer-events: none !important; user-select: none !important; }
 
     .stacked-note-wrap {
       position: relative;
@@ -72,18 +72,10 @@
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       transform-origin: bottom left;
     }
-    .stacked-note-wrap.is-spreading .stacked-front-sheet {
-      transform: translate(-4px, 2px) rotate(-3deg);
-    }
-    .stacked-note-wrap.is-spreading .stacked-back-1 {
-      transform: translate(12px, -5px) rotate(5deg) !important;
-    }
-    .stacked-note-wrap.is-spreading .stacked-back-2 {
-      transform: translate(20px, -9px) rotate(9deg) !important;
-    }
-    .stacked-note-wrap.is-spreading .stacked-back-3 {
-      transform: translate(26px, -13px) rotate(13deg) !important;
-    }
+    .stacked-note-wrap.is-spreading .stacked-front-sheet { transform: translate(-4px, 2px) rotate(-3deg); }
+    .stacked-note-wrap.is-spreading .stacked-back-1 { transform: translate(12px, -5px) rotate(5deg) !important; }
+    .stacked-note-wrap.is-spreading .stacked-back-2 { transform: translate(20px, -9px) rotate(9deg) !important; }
+    .stacked-note-wrap.is-spreading .stacked-back-3 { transform: translate(26px, -13px) rotate(13deg) !important; }
 
     .merge-target-highlight {
       outline: 2.5px dashed #8B5CF6 !important;
@@ -116,9 +108,7 @@
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
       box-shadow: -3px 6px 14px rgba(109, 40, 217, 0.14);
     }
-    .postit-btn:active {
-      transform: rotate(-6deg) scale(0.93) translateY(-4px);
-    }
+    .postit-btn:active { transform: rotate(-6deg) scale(0.93) translateY(-4px); }
     .postit-peel {
       position: absolute;
       bottom: 0;
@@ -188,10 +178,7 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .drag-handle:active {
-      cursor: grabbing;
-      opacity: 1;
-    }
+    .drag-handle:active { cursor: grabbing; opacity: 1; }
 
     .block-dragging, .home-card-dragging, .tab-chip-dragging {
       transform: scale(1.04) !important;
@@ -206,9 +193,7 @@
       transform: translateX(100%);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .side-drawer-panel.open {
-      transform: translateX(0);
-    }
+    .side-drawer-panel.open { transform: translateX(0); }
 
     .sv-panel {
       position: relative;
@@ -220,16 +205,8 @@
       cursor: crosshair;
       box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
     }
-    .sv-white {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to right, #ffffff, rgba(255,255,255,0));
-    }
-    .sv-black {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, #000000, rgba(0,0,0,0));
-    }
+    .sv-white { position: absolute; inset: 0; background: linear-gradient(to right, #ffffff, rgba(255,255,255,0)); }
+    .sv-black { position: absolute; inset: 0; background: linear-gradient(to top, #000000, rgba(0,0,0,0)); }
     .sv-thumb {
       position: absolute;
       width: 22px;
@@ -275,31 +252,19 @@
 <body>
 
 <div id="app">
-  <!-- ================= 1. 홈 화면 ================= -->
   <div id="home-view" class="flex-1 flex flex-col overflow-hidden">
-    <header class="px-5 pt-4 pb-3 flex justify-between items-center shrink-0 bg-[#f5f6f8] gap-2">
+    <header class="px-4 pt-4 pb-3 flex justify-between items-center shrink-0 bg-[#f5f6f8] gap-2">
       <div class="flex items-center gap-2 min-w-0 flex-1">
-        <button id="home-back-btn" onclick="exitFolder()" class="hidden w-9 h-9 rounded-xl bg-white border border-gray-200 shadow-sm flex items-center justify-center text-base font-bold text-gray-800 active:scale-95 shrink-0">
-          ←
-        </button>
-        <div id="home-title-area" class="flex items-center gap-2 min-w-0">
-          <h1 id="home-header-title" class="text-xl font-bold text-gray-900 tracking-tight truncate">내 포스트잇</h1>
-          <button onclick="openProfileModal()" id="current-profile-badge"
-            class="px-2.5 py-1 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-[11px] font-bold shrink-0 active:scale-95">
-            내 공간 ▾
-          </button>
+        <button id="home-back-btn" onclick="exitFolder()" class="hidden w-9 h-9 rounded-xl bg-white border border-gray-200 shadow-sm flex items-center justify-center text-base font-bold text-gray-800 active:scale-95 shrink-0">←</button>
+        <div id="home-title-area" class="flex items-center min-w-0">
+          <button id="space-switch-btn" onclick="openSpaceModal()" class="px-3 py-1.5 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-sm font-bold truncate max-w-[200px] active:scale-95">공유방</button>
         </div>
         <input id="folder-title-input" type="text" placeholder="묶음 제목 입력..."
           oninput="updateFolderTitle(this.value)"
           class="hidden flex-1 min-w-0 text-xl font-bold text-gray-900 bg-white/80 px-2.5 py-1 rounded-xl border border-black/15 outline-none focus:border-purple-400" />
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="folder-link-header-btn" onclick="openLinkModalForFolder()" class="hidden px-2.5 py-1.5 bg-white text-black border border-gray-300 rounded-xl text-xs font-bold shadow-sm active:scale-95">
-          + 노트 추가
-        </button>
-        <button onclick="openShareRoomModal()" class="px-2.5 py-1.5 bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 rounded-xl text-xs font-bold shadow-sm active:scale-95">
-          공유방
-        </button>
+        <button id="folder-link-header-btn" onclick="openLinkModalForFolder()" class="hidden px-2.5 py-1.5 bg-white text-black border border-gray-300 rounded-xl text-xs font-bold shadow-sm active:scale-95">+ 노트 추가</button>
         <button onclick="openTrashView()" class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-700 shadow-sm active:scale-95">
           휴지통 <span id="trash-count-badge" class="text-gray-400 font-normal">0</span>
         </button>
@@ -309,11 +274,12 @@
       </div>
     </header>
 
-    <div id="shared-room-banner" class="hidden mx-4 mb-2 px-3 py-2 rounded-xl bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-xs font-bold flex justify-between items-center shrink-0">
-      <span id="shared-room-banner-text" class="truncate">공유방 연결됨</span>
+    <div id="shared-room-banner" class="hidden mx-4 mb-2 px-3 py-2 rounded-xl bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-xs font-bold flex justify-between items-center shrink-0 gap-2">
+      <span id="shared-room-banner-text" class="truncate"></span>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="copyShareInviteLink()" class="px-2 py-1 rounded-lg bg-white text-purple-950 text-[11px] border border-purple-200">초대 복사</button>
-        <button onclick="leaveSharedRoom()" class="px-2 py-1 rounded-lg bg-purple-900 text-white text-[11px]">나가기</button>
+        <button onclick="copyInviteLink()" class="px-2 py-1 rounded-lg bg-white text-purple-950 text-[11px] border border-purple-200">링크 복사</button>
+        <button id="share-send-btn" onclick="sendInviteLink()" class="hidden px-2 py-1 rounded-lg bg-white text-purple-950 text-[11px] border border-purple-200">전송</button>
+        <button onclick="leaveActiveRoom()" class="px-2 py-1 rounded-lg bg-purple-900 text-white text-[11px]">나가기</button>
       </div>
     </div>
 
@@ -326,36 +292,27 @@
     </button>
   </div>
 
-  <!-- ================= 1-2. 휴지통 화면 ================= -->
   <div id="trash-view" class="hidden flex-1 flex flex-col overflow-hidden bg-[#f5f6f8]">
     <header class="px-5 pt-4 pb-3 flex justify-between items-center shrink-0 border-b border-gray-200 bg-white">
       <div class="flex items-center gap-2.5">
-        <button onclick="closeTrashView()" class="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center text-base font-bold text-gray-800 active:scale-95">
-          ←
-        </button>
+        <button onclick="closeTrashView()" class="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center text-base font-bold text-gray-800 active:scale-95">←</button>
         <h1 class="text-lg font-bold text-gray-900">휴지통</h1>
       </div>
-      <button onclick="emptyAllTrash()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold active:scale-95">
-        비우기
-      </button>
+      <button onclick="emptyAllTrash()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold active:scale-95">비우기</button>
     </header>
     <main id="trash-list" class="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar"></main>
   </div>
 
-  <!-- ================= 2. 에디터 화면 ================= -->
   <div id="editor-view" class="hidden flex-1 flex flex-col overflow-hidden bg-white">
-    <div class="bg-gray-100 pt-2 px-2 flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-gray-200 shrink-0" id="recent-tabs-bar"></div>
+    <div class="bg-gray-100 pt-1 px-2 flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-gray-200 shrink-0" id="recent-tabs-bar"></div>
 
-    <div class="px-4 py-2 flex justify-between items-center border-b border-black/5 shrink-0" id="editor-topbar">
-      <button onclick="goHome()" id="editor-home-btn" class="text-sm font-bold flex items-center gap-1 px-2 py-1 rounded-lg active:bg-black/5 shrink-0">
-        ← 홈
-      </button>
+    <div class="px-3 py-0.5 flex justify-between items-center border-b border-black/5 shrink-0" id="editor-topbar">
+      <button onclick="goHome()" id="editor-home-btn" class="text-xs font-bold flex items-center gap-1 px-2 py-0.5 rounded-lg active:bg-black/5 shrink-0">← 홈</button>
       <div class="flex items-center gap-2.5">
         <button onclick="toggleAllChecklists()" id="all-check-square" title="전체 체크 / 해제"
-          class="w-[18px] h-[18px] rounded border-[1.8px] flex items-center justify-center text-[10px] font-bold transition active:scale-90">
-        </button>
+          class="w-[18px] h-[18px] rounded border-[1.8px] flex items-center justify-center text-[10px] font-bold transition active:scale-90"></button>
         <button onclick="openEditorDrawer()" id="editor-more-btn" title="노트 설정 메뉴"
-          class="w-8 h-8 rounded-xl flex flex-col items-center justify-center gap-[3.5px] active:bg-black/10 transition">
+          class="w-7 h-7 rounded-xl flex flex-col items-center justify-center gap-[3px] active:bg-black/10 transition">
           <span class="w-4 h-[1.8px] rounded-full bg-current"></span>
           <span class="w-4 h-[1.8px] rounded-full bg-current"></span>
           <span class="w-4 h-[1.8px] rounded-full bg-current"></span>
@@ -363,7 +320,7 @@
       </div>
     </div>
 
-    <div id="linked-chips-bar" class="hidden px-4 py-2 bg-black/[0.04] border-b border-black/5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
+    <div id="linked-chips-bar" class="hidden px-3 py-0.5 bg-black/[0.04] border-b border-black/5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
 
     <div id="photo-insert-guide-bar" class="hidden px-4 py-2 bg-[#EDE9FE] border-b border-purple-200 text-purple-950 text-xs font-bold flex justify-between items-center shrink-0">
       <span>사진을 넣을 위치를 선택하세요</span>
@@ -374,9 +331,7 @@
       <input id="editor-title-input" type="text" placeholder="제목을 입력하세요."
         oninput="updateCurrentTitle(this.value)"
         class="w-full text-lg font-bold bg-transparent border-none outline-none h-8 leading-8 my-2 shrink-0 placeholder-gray-400" />
-
       <div id="blocks-container" class="space-y-4"></div>
-
       <div id="empty-sheet-tap-zone" class="flex-1 min-h-[160px] cursor-text"></div>
     </div>
 
@@ -397,7 +352,6 @@
     </div>
   </div>
 
-  <!-- ================= 2-2. 에디터 우측 슬라이드 드로어 ================= -->
   <div id="editor-drawer-backdrop" class="hidden fixed inset-0 bg-black/35 z-40 flex justify-end" onclick="closeEditorDrawer(event)">
     <div id="editor-drawer-panel" class="side-drawer-panel w-[310px] max-w-[86%] h-full bg-white shadow-2xl p-5 flex flex-col overflow-y-auto no-scrollbar" onclick="event.stopPropagation()">
       <div class="flex justify-between items-center pb-3 mb-4 border-b border-gray-100">
@@ -409,13 +363,9 @@
         <div class="text-xs font-bold text-gray-500 mb-2">사진 추가 (위치 선택 가능)</div>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="closeEditorDrawer(); startPhotoInsertMode('gallery');"
-            class="py-2.5 px-3 rounded-xl bg-[#EDE9FE] hover:bg-[#E4DDFD] text-center text-xs font-bold text-purple-950">
-            이미지 추가
-          </button>
+            class="py-2.5 px-3 rounded-xl bg-[#EDE9FE] hover:bg-[#E4DDFD] text-center text-xs font-bold text-purple-950">이미지 추가</button>
           <button onclick="closeEditorDrawer(); startPhotoInsertMode('camera');"
-            class="py-2.5 px-3 rounded-xl bg-[#EDE9FE] hover:bg-[#E4DDFD] text-center text-xs font-bold text-purple-950">
-            카메라로 추가
-          </button>
+            class="py-2.5 px-3 rounded-xl bg-[#EDE9FE] hover:bg-[#E4DDFD] text-center text-xs font-bold text-purple-950">카메라로 추가</button>
         </div>
       </div>
 
@@ -431,14 +381,8 @@
       <div class="mb-5">
         <div class="text-xs font-bold text-gray-500 mb-2">완료 상태 표시</div>
         <div class="grid grid-cols-2 gap-1.5 bg-[#F5F3FF] p-1 rounded-xl">
-          <button onclick="setCompletedSortMode('bottom')" id="drawer-sort-bottom"
-            class="py-2 rounded-lg text-xs font-bold transition">
-            완료 아래로
-          </button>
-          <button onclick="setCompletedSortMode('stay')" id="drawer-sort-stay"
-            class="py-2 rounded-lg text-xs font-bold transition">
-            제자리 유지
-          </button>
+          <button onclick="setCompletedSortMode('bottom')" id="drawer-sort-bottom" class="py-2 rounded-lg text-xs font-bold transition">완료 아래로</button>
+          <button onclick="setCompletedSortMode('stay')" id="drawer-sort-stay" class="py-2 rounded-lg text-xs font-bold transition">제자리 유지</button>
         </div>
       </div>
 
@@ -457,7 +401,6 @@
     </div>
   </div>
 
-  <!-- ================= 3. 새 노트 속지 & 리스트 선택 바텀 시트 ================= -->
   <div id="create-sheet-backdrop" class="hidden fixed inset-0 bg-black/40 z-30 flex items-end justify-center" onclick="closeCreateSheet(event)">
     <div class="w-full max-w-[600px] bg-white rounded-t-3xl p-5 shadow-2xl max-h-[92dvh] overflow-y-auto no-scrollbar" onclick="event.stopPropagation()">
       <div class="w-10 h-1 bg-[#DDD6FE] rounded-full mx-auto mb-3"></div>
@@ -466,8 +409,8 @@
       <div class="mb-4">
         <div class="text-[11px] font-semibold text-gray-500 mb-1.5">실물 미리보기</div>
         <div id="preview-box" class="px-4 py-3 rounded-2xl border border-black/10 shadow-inner transition-all paper-grid" style="background-color: #FEF9C3;">
-          <div id="preview-title-text" class="text-sm font-bold leading-8 mb-1 text-gray-400">제목을 입력하세요.</div>
-          <div id="preview-block-render"></div>
+          <div class="text-sm font-bold leading-8 mb-1 text-gray-400">제목을 입력하세요.</div>
+          <div id="preview-block-render" class="preview-lock"></div>
         </div>
       </div>
 
@@ -498,7 +441,6 @@
     </div>
   </div>
 
-  <!-- ================= 4. 에디터 내 새로운 리스트 추가 모달 ================= -->
   <div id="add-block-modal" class="hidden fixed inset-0 bg-black/40 z-30 flex items-end justify-center" onclick="closeAddBlockModal(event)">
     <div class="w-full max-w-[600px] bg-white rounded-t-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
       <div class="w-10 h-1 bg-[#DDD6FE] rounded-full mx-auto mb-3"></div>
@@ -518,57 +460,50 @@
     </div>
   </div>
 
-  <!-- ================= 5. 개인별 독립 공간(프로필) 관리 모달 ================= -->
-  <div id="profile-modal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-5" onclick="closeProfileModal(event)">
-    <div class="w-full max-w-[360px] bg-white rounded-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
-      <h3 class="text-base font-bold text-gray-900 mb-1">개인 사용 공간 선택</h3>
-      <p class="text-xs text-gray-500 mb-4">사용자마다 독립된 보관함에 노트와 사진이 따로 저장됩니다.</p>
-
-      <div id="profile-list" class="space-y-2 mb-4 max-h-52 overflow-y-auto no-scrollbar"></div>
-
-      <div class="flex gap-2 pt-2 border-t border-gray-100">
-        <input id="new-profile-name" type="text" placeholder="새 사용자 이름 (예: 세라)"
-          class="flex-1 px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-300" />
-        <button onclick="createNewProfile()" class="px-3.5 py-2 bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 rounded-xl text-xs font-bold shrink-0">
-          + 추가
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= 5-2. 고유 방 ID 기반 공유방 생성/입장 모달 ================= -->
-  <div id="share-room-modal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-5" onclick="closeShareRoomModal(event)">
-    <div class="w-full max-w-[380px] bg-white rounded-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
-      <h3 class="text-base font-bold text-gray-900 mb-1">공유방 만들기 / 입장</h3>
-      <p class="text-xs text-gray-500 mb-3">같은 방 이름을 써도 고유 방 ID가 따로 부여되어 충돌하지 않습니다.</p>
-
-      <div class="space-y-2.5 mb-4">
-        <div>
-          <label class="block text-[11px] font-bold text-gray-600 mb-1">방 표시 이름 (중복 가능)</label>
-          <input id="share-room-title-input" type="text" placeholder="예: 주말 캠핑 준비"
-            class="w-full px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-300" />
+  <div id="space-modal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-5" onclick="closeSpaceModal(event)">
+    <div class="w-full max-w-[380px] bg-white rounded-3xl p-5 shadow-2xl max-h-[88dvh] overflow-y-auto no-scrollbar" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="space-modal-title" class="text-base font-bold text-gray-900">개인방</h3>
+        <div class="flex items-center gap-1">
+          <button onclick="toggleSpacePane()" title="개인방 / 공유방 전환" class="w-8 h-8 rounded-lg bg-gray-100 text-base font-bold text-gray-700 flex items-center justify-center active:scale-95">‹</button>
+          <button onclick="toggleSpacePane()" title="개인방 / 공유방 전환" class="w-8 h-8 rounded-lg bg-gray-100 text-base font-bold text-gray-700 flex items-center justify-center active:scale-95">›</button>
         </div>
-        <button onclick="createUniqueShareRoom()" class="w-full py-2.5 bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 rounded-xl text-xs font-bold active:scale-98">
-          + 고유 ID로 새 공유방 만들기
-        </button>
       </div>
 
-      <div class="pt-3 border-t border-gray-100">
-        <label class="block text-[11px] font-bold text-gray-600 mb-1">기존 공유방 코드(ID) 또는 초대 링크로 입장</label>
+      <div id="space-pane-personal">
+        <div id="personal-list" class="space-y-2 mb-3 max-h-60 overflow-y-auto no-scrollbar"></div>
+        <div class="flex gap-2 pb-3 mb-3 border-b border-gray-100">
+          <input id="new-profile-name" type="text" placeholder="새 개인방 이름"
+            class="flex-1 min-w-0 px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-300" />
+          <button onclick="createNewProfile()" class="px-3.5 py-2 bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 rounded-xl text-xs font-bold shrink-0">+ 추가</button>
+        </div>
+        <label class="block text-[11px] font-bold text-gray-600 mb-1">개인방 백업</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackup()" class="py-2.5 rounded-xl bg-gray-100 text-xs font-bold text-gray-800 active:scale-95">백업 파일 저장</button>
+          <button onclick="pickBackupFile()" class="py-2.5 rounded-xl bg-gray-100 text-xs font-bold text-gray-800 active:scale-95">백업 불러오기</button>
+        </div>
+      </div>
+
+      <div id="space-pane-shared" class="hidden">
+        <div id="room-list" class="space-y-2 mb-3 max-h-60 overflow-y-auto no-scrollbar"></div>
+        <div class="pb-3 mb-3 border-b border-gray-100">
+          <label class="block text-[11px] font-bold text-gray-600 mb-1">공유방 만들기</label>
+          <div class="flex gap-2">
+            <input id="share-room-title-input" type="text" placeholder="방 이름 (예: 주말 캠핑 준비)"
+              class="flex-1 min-w-0 px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-300" />
+            <button onclick="createUniqueShareRoom()" class="px-3.5 py-2 bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 rounded-xl text-xs font-bold shrink-0">만들기</button>
+          </div>
+        </div>
+        <label class="block text-[11px] font-bold text-gray-600 mb-1">초대 링크로 입장</label>
         <div class="flex gap-2">
-          <input id="join-room-code-input" type="text" placeholder="예: rm_8f3k29a1 또는 초대 링크"
-            class="flex-1 px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-300" />
-          <button onclick="joinShareRoomByCode()" class="px-3.5 py-2 bg-gray-900 text-white rounded-xl text-xs font-bold shrink-0">
-            입장
-          </button>
+          <input id="join-room-code-input" type="text" placeholder="초대 링크를 붙여넣으세요"
+            class="flex-1 min-w-0 px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-300" />
+          <button onclick="joinShareRoomByLink()" class="px-3.5 py-2 bg-gray-900 text-white rounded-xl text-xs font-bold shrink-0">입장</button>
         </div>
       </div>
-
-      <div id="saved-rooms-list" class="mt-4 space-y-1.5 max-h-36 overflow-y-auto no-scrollbar"></div>
     </div>
   </div>
 
-  <!-- ================= 6. 커스텀 컬러 피커 모달 ================= -->
   <div id="custom-color-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-5" onclick="closeCustomColorModal(event)">
     <div class="w-full max-w-[360px] bg-white rounded-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
       <div id="cp-sv-panel" class="sv-panel mb-4" style="background-color: #ff0000;">
@@ -602,7 +537,6 @@
     </div>
   </div>
 
-  <!-- ================= 7. 기존 파일 선택형 연결 모달 ================= -->
   <div id="link-file-modal" class="hidden fixed inset-0 bg-black/40 z-30 flex items-end justify-center" onclick="closeLinkModal(event)">
     <div class="w-full max-w-[600px] bg-white rounded-t-3xl p-5 shadow-2xl max-h-[75dvh] flex flex-col" onclick="event.stopPropagation()">
       <h3 class="text-sm font-bold text-gray-900 mb-1">함께 묶을 노트 선택</h3>
@@ -612,26 +546,16 @@
     </div>
   </div>
 
-  <!-- ================= 1-3. 점 3개(⋮) 바로 아래쪽에 뜨는 미니 팝오버 메뉴 ================= -->
   <div id="card-popover-backdrop" class="hidden fixed inset-0 z-40" onclick="closeCardPopover()">
     <div id="card-mini-popover" class="mini-popover" onclick="event.stopPropagation()">
-      <button type="button" onclick="duplicateTargetNote()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800">
-        복사
-      </button>
-      <button type="button" onclick="exportNoteAsJPG()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800">
-        JPG 변환
-      </button>
-      <button type="button" onclick="exportNoteAsPDF()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800">
-        PDF 변환
-      </button>
+      <button type="button" onclick="duplicateTargetNote()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800">복사</button>
+      <button type="button" onclick="exportNoteAsJPG()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800">JPG 변환</button>
+      <button type="button" onclick="exportNoteAsPDF()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800">PDF 변환</button>
       <div class="my-1 border-t border-gray-100"></div>
-      <button type="button" onclick="moveTargetNoteToTrash()" class="w-full py-2 px-3 rounded-lg hover:bg-red-50 text-left text-xs font-bold text-red-600">
-        삭제
-      </button>
+      <button type="button" onclick="moveTargetNoteToTrash()" class="w-full py-2 px-3 rounded-lg hover:bg-red-50 text-left text-xs font-bold text-red-600">삭제</button>
     </div>
   </div>
 
-  <!-- ================= 8. 사진 전체화면 확대/축소 & 삭제(라이트박스) ================= -->
   <div id="lightbox-modal" class="hidden fixed inset-0 bg-black/95 z-40 flex flex-col justify-between p-4" onclick="closeLightbox()">
     <div class="flex justify-between items-center text-white z-10" onclick="event.stopPropagation()">
       <span class="text-xs font-semibold" id="lightbox-counter">1 / 1</span>
@@ -666,28 +590,37 @@
 <input type="file" id="hidden-file-input" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)" />
 <input type="file" id="single-gallery-input" accept="image/*" class="hidden" onchange="handleSinglePhotoUpload(event)" />
 <input type="file" id="single-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleSinglePhotoUpload(event)" />
+<input type="file" id="backup-file-input" accept="application/json,.json" class="hidden" onchange="handleBackupFile(event)" />
 
 <script>
   const DB_NAME = 'PostitHybridApp_DB_v8';
   const STORE_NAME = 'userSpaces';
   const META_KEY = 'postit_profiles_meta_v8';
-  let dbInstance = null;
 
+  /* 공유방 실시간 동기화용 서버 주소.
+     Firebase Realtime Database를 만든 뒤 주소(예: https://내프로젝트-default-rtdb.firebaseio.com)를 넣으세요.
+     (규칙은 rooms 경로의 읽기/쓰기를 허용해야 합니다.) 비워 두면 공유방 내용은 이 기기에만 저장됩니다. */
+  const SYNC_URL = '';
+  const SYNC_POLL_MS = 4000;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  let dbInstance = null;
   let profiles = [{ id: 'user_default', name: '내 공간' }];
   let currentProfileId = 'user_default';
-
-  // 고유 방 ID 기반 공유 상태
   let activeShareRoom = null; // { roomId, roomTitle, createdAt }
   let savedShareRooms = [];
-
-  // 현재 사용·편집 중인 리스트(블록) ID 추적
+  let localRev = 0;
+  let pushTimer = null;
+  let isSwitching = false;
   let activeEditingBlockId = null;
 
   function generateUniqueRoomId() {
     if (window.crypto && typeof window.crypto.randomUUID === 'function') {
-      return 'rm_' + window.crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+      return window.crypto.randomUUID().replace(/-/g, '').slice(0, 8);
     }
-    return 'rm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    return Math.random().toString(36).slice(2, 6) + Date.now().toString(36).slice(-4);
   }
 
   function getStorageScopeKey() {
@@ -700,41 +633,31 @@
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = (e) => {
         const db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME);
-        }
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
       };
-      req.onsuccess = (e) => {
-        dbInstance = e.target.result;
-        resolve(dbInstance);
-      };
+      req.onsuccess = (e) => { dbInstance = e.target.result; resolve(dbInstance); };
       req.onerror = () => resolve(null);
     });
   }
 
   function saveProfilesMeta() {
     try {
-      localStorage.setItem(META_KEY, JSON.stringify({
-        profiles,
-        currentProfileId,
-        activeShareRoom,
-        savedShareRooms
-      }));
+      localStorage.setItem(META_KEY, JSON.stringify({ profiles, currentProfileId, activeShareRoom, savedShareRooms }));
     } catch (_) {}
   }
 
   function loadProfilesMeta() {
     try {
       const raw = localStorage.getItem(META_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
-          profiles = parsed.profiles;
-          currentProfileId = parsed.currentProfileId || profiles[0].id;
-        }
-        activeShareRoom = parsed.activeShareRoom || null;
-        savedShareRooms = Array.isArray(parsed.savedShareRooms) ? parsed.savedShareRooms : [];
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+        profiles = parsed.profiles;
+        currentProfileId = parsed.currentProfileId || profiles[0].id;
       }
+      savedShareRooms = Array.isArray(parsed.savedShareRooms) ? parsed.savedShareRooms : [];
+      const active = parsed.activeShareRoom;
+      activeShareRoom = active ? (savedShareRooms.find(r => r.roomId === active.roomId) || active) : null;
     } catch (_) {}
   }
 
@@ -747,115 +670,23 @@
         bgColor: '#FEF9C3',
         paper: 'grid',
         blocks: [
+          { id: 'gb_1', type: 'plain-text', done: false, title: '', memo: '1. 속지 빈 칸을 톡 누르면 칸에 맞춰 바로 일반 메모를 쓸 수 있습니다.', cardBg: 'transparent', photos: [], subChecks: [] },
           {
-            id: 'gb_1',
-            type: 'plain-text',
-            done: false,
-            title: '',
-            memo: '1. 속지 빈 칸을 톡 누르면 칸에 맞춰 바로 일반 메모를 쓸 수 있습니다.',
-            cardBg: 'transparent',
-            photos: [],
-            subChecks: []
-          },
-          {
-            id: 'gb_2',
-            type: 'left-photo',
-            done: false,
+            id: 'gb_2', type: 'left-photo', done: false,
             title: '2. 사용 중인 리스트를 누른 뒤 리스트 추가를 누르면 바로 아래에 추가됩니다',
             memo: '우측 + 버튼으로 하위 체크리스트를 바로 추가할 수 있습니다.',
-            cardBg: 'rgba(255,255,255,0.92)',
-            photos: [],
-            subChecks: [
-              { id: 'sc_1', text: '체크박스 해제 후 메모에서 지우기 시 줄이 삭제됩니다.', done: false, isPlainMemo: false }
-            ]
+            cardBg: 'rgba(255,255,255,0.92)', photos: [],
+            subChecks: [{ id: 'sc_1', text: '체크박스 해제 후 메모에서 지우기 시 줄이 삭제됩니다.', done: false, isPlainMemo: false }]
           },
-          {
-            id: 'gb_3',
-            type: 'split-slim',
-            done: false,
-            done2: true,
-            title: '3. 좌측 슬림 체크',
-            title2: '우측 슬림 체크',
-            memo: '',
-            cardBg: 'rgba(255,255,255,0.92)',
-            photos: [],
-            subChecks: []
-          },
-          {
-            id: 'gb_4',
-            type: 'slim',
-            done: false,
-            title: '4. 홈에서 노트를 꾹 눌러 다른 노트 위에 겹치면 바로 파일로 묶입니다',
-            memo: '',
-            cardBg: 'rgba(255,255,255,0.92)',
-            photos: [],
-            subChecks: []
-          }
+          { id: 'gb_3', type: 'split-slim', done: false, done2: true, title: '3. 좌측 슬림 체크', title2: '우측 슬림 체크', memo: '', cardBg: 'rgba(255,255,255,0.92)', photos: [], subChecks: [] },
+          { id: 'gb_4', type: 'slim', done: false, title: '4. 홈에서 노트를 꾹 눌러 다른 노트 위에 겹치면 바로 파일로 묶입니다', memo: '', cardBg: 'rgba(255,255,255,0.92)', photos: [], subChecks: [] }
         ]
       }
     ];
   }
 
-  function saveStateToDB() {
-    const scopeKey = getStorageScopeKey();
-    const payload = {
-      roomMeta: activeShareRoom,
-      notes,
-      trashedNotes,
-      recentTabIds,
-      baseBgColors,
-      baseBlockColors,
-      cpRecentColors
-    };
-
-    if (dbInstance) {
-      try {
-        const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(payload, scopeKey);
-      } catch (_) {}
-    }
-
-    try {
-      localStorage.setItem(`postit_backup_${scopeKey}`, JSON.stringify(payload));
-    } catch (_) {}
-
-    /* [공유 DB 연동 지점]
-       상업화 시 Firebase Realtime Database / Firestore 등에 scopeKey(roomId) 기준으로 payload를 저장하고
-       다른 사용자의 실시간 변경을 구독(onValue / onSnapshot)하면 다중 사용자 동기화가 동작합니다. */
-  }
-
-  function loadStateFromDB(scopeKey) {
-    return new Promise((resolve) => {
-      const tryLocalFallback = () => {
-        try {
-          const raw = localStorage.getItem(`postit_backup_${scopeKey}`);
-          resolve(raw ? JSON.parse(raw) : null);
-        } catch (_) {
-          resolve(null);
-        }
-      };
-
-      if (!dbInstance) {
-        tryLocalFallback();
-        return;
-      }
-      try {
-        const tx = dbInstance.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get(scopeKey);
-        req.onsuccess = () => {
-          if (req.result) resolve(req.result);
-          else tryLocalFallback();
-        };
-        req.onerror = () => tryLocalFallback();
-      } catch (_) {
-        tryLocalFallback();
-      }
-    });
-  }
-
   let notes = getInitialGuideNotes();
   let trashedNotes = [];
-
   let gridCols = 2;
   let activeFolderId = null;
   let currentNoteId = null;
@@ -864,18 +695,11 @@
   let actionTargetNoteId = null;
   let isHomeCardDragging = false;
   let isSpreadingGroup = false;
-
   let completedSortMode = 'stay';
 
   let editingSinglePhotoId = null;
   let singlePhotoLongPressTimer = null;
-  let singlePhotoResizeState = {
-    active: false,
-    blockId: null,
-    startX: 0,
-    startW: 200
-  };
-
+  let singlePhotoResizeState = { active: false, blockId: null, startX: 0, startW: 200 };
   let isProcessingSingleUpload = false;
   let pendingPhotoInsertMode = null;
   let pendingPhotoInsertIndex = null;
@@ -883,37 +707,9 @@
   let autoScrollInterval = null;
   let latestPointerY = 0;
 
-  let dragInfo = {
-    timer: null,
-    active: false,
-    blockId: null,
-    el: null,
-    startX: 0,
-    startY: 0,
-    pointerId: null
-  };
-
-  let homeDragInfo = {
-    timer: null,
-    active: false,
-    noteId: null,
-    el: null,
-    mergeTargetId: null,
-    startX: 0,
-    startY: 0,
-    pointerId: null
-  };
-
-  let chipDragInfo = {
-    timer: null,
-    active: false,
-    kind: null,
-    itemId: null,
-    el: null,
-    startX: 0,
-    startY: 0,
-    pointerId: null
-  };
+  let dragInfo = { timer: null, active: false, blockId: null, el: null, startX: 0, startY: 0, pointerId: null };
+  let homeDragInfo = { timer: null, active: false, noteId: null, el: null, mergeTargetId: null, startX: 0, startY: 0, pointerId: null };
+  let chipDragInfo = { timer: null, active: false, kind: null, itemId: null, el: null, startX: 0, startY: 0, pointerId: null };
 
   let lastDeletedBlockInfo = null;
   let undoToastTimer = null;
@@ -926,12 +722,7 @@
   let draftBlockColor = 'rgba(255,255,255,0.95)';
   let draftLayout = 'left-photo';
   let modalNewBlockColor = 'rgba(255,255,255,0.95)';
-
-  let carouselPages = {
-    sheet: 0,
-    modal: 0,
-    drawer: 0
-  };
+  let carouselPages = { sheet: 0, modal: 0, drawer: 0 };
 
   let uploadingBlockId = null;
   let lightboxBlockId = null;
@@ -963,12 +754,451 @@
   ];
   const ITEMS_PER_PAGE = 3;
 
-  // 현재 사용·편집 중인 리스트 추적 이벤트
+  // ================= 저장 / 불러오기 =================
+  // fromLocal=true: 서버 동기화 없이 이 기기에만 저장 (공간 전환, 원격 반영 시)
+  function saveStateToDB(fromLocal) {
+    const scopeKey = getStorageScopeKey();
+    if (activeShareRoom && !fromLocal) localRev = Date.now();
+    const payload = { roomMeta: activeShareRoom, rev: localRev, notes, trashedNotes, recentTabIds, baseBgColors, baseBlockColors, cpRecentColors };
+
+    if (dbInstance) {
+      try { dbInstance.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(payload, scopeKey); } catch (_) {}
+    }
+    try { localStorage.setItem(`postit_backup_${scopeKey}`, JSON.stringify(payload)); } catch (_) {}
+
+    if (activeShareRoom && !fromLocal) schedulePush();
+  }
+
+  function loadStateFromDB(scopeKey) {
+    return new Promise((resolve) => {
+      const tryLocalFallback = () => {
+        try {
+          const raw = localStorage.getItem(`postit_backup_${scopeKey}`);
+          resolve(raw ? JSON.parse(raw) : null);
+        } catch (_) { resolve(null); }
+      };
+      if (!dbInstance) { tryLocalFallback(); return; }
+      try {
+        const req = dbInstance.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(scopeKey);
+        req.onsuccess = () => (req.result ? resolve(req.result) : tryLocalFallback());
+        req.onerror = tryLocalFallback;
+      } catch (_) { tryLocalFallback(); }
+    });
+  }
+
+  // ================= 외부(공유/백업) 데이터 안전 정리 =================
+  const SAFE_ID = /^[\w-]+$/;
+  const SAFE_COLOR = /^(#[0-9a-fA-F]{3,8}|transparent|rgba?\([\d.,\s]+\))$/;
+  const PHOTO_RE = /^data:image\/[\w+.-]+;base64,[A-Za-z0-9+/=]+$/;
+
+  function sanitizeNotes(list) {
+    if (!Array.isArray(list)) return [];
+    const colorOf = (c, d) => (SAFE_COLOR.test(c) ? c : d);
+    return list.filter(n => n && SAFE_ID.test(n.id)).map(n => ({
+      ...n,
+      title: String(n.title ?? ''),
+      parentId: n.parentId && SAFE_ID.test(n.parentId) ? n.parentId : null,
+      bgColor: colorOf(n.bgColor, '#FEF9C3'),
+      paper: PAPERS.some(p => p.id === n.paper) ? n.paper : 'plain',
+      blocks: (Array.isArray(n.blocks) ? n.blocks : []).filter(b => b && SAFE_ID.test(b.id)).map(b => ({
+        ...b,
+        type: b.type === 'single-photo' || ALL_LAYOUTS.some(l => l.id === b.type) ? b.type : 'slim',
+        cardBg: colorOf(b.cardBg, 'rgba(255,255,255,0.95)'),
+        photoWidth: Number(b.photoWidth) || 220,
+        photos: (Array.isArray(b.photos) ? b.photos : []).filter(p => typeof p === 'string' && PHOTO_RE.test(p)),
+        subChecks: (Array.isArray(b.subChecks) ? b.subChecks : []).filter(s => s && SAFE_ID.test(s.id)).map(s => ({ ...s, text: String(s.text ?? '') }))
+      }))
+    }));
+  }
+
+  // ================= 공유방 동기화 =================
+  function syncUrl(roomId) {
+    return `${SYNC_URL.replace(/\/$/, '')}/rooms/${encodeURIComponent(roomId)}.json`;
+  }
+
+  function schedulePush() {
+    if (!SYNC_URL || !activeShareRoom) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { pushTimer = null; pushRoom(); }, 700);
+  }
+
+  async function pushRoom() {
+    if (!SYNC_URL || !activeShareRoom) return;
+    if (!localRev) localRev = Date.now();
+    try {
+      await fetch(syncUrl(activeShareRoom.roomId), {
+        method: 'PUT',
+        body: JSON.stringify({ title: activeShareRoom.roomTitle, rev: localRev, data: JSON.stringify({ notes, trashedNotes }) })
+      });
+    } catch (_) {}
+  }
+
+  // 반환: 방 데이터 / null(서버에 아직 없음) / undefined(연결 실패)
+  async function pullRoom() {
+    if (!SYNC_URL || !activeShareRoom) return undefined;
+    try {
+      const res = await fetch(syncUrl(activeShareRoom.roomId), { cache: 'no-store' });
+      return res.ok ? await res.json() : undefined;
+    } catch (_) { return undefined; }
+  }
+
+  function applyRemote(remote) {
+    const data = JSON.parse(remote.data);
+    notes = sanitizeNotes(data.notes);
+    trashedNotes = sanitizeNotes(data.trashedNotes);
+    localRev = Number(remote.rev) || localRev;
+    if (typeof remote.title === 'string' && remote.title && remote.title !== activeShareRoom.roomTitle) {
+      activeShareRoom.roomTitle = remote.title;
+      saveProfilesMeta();
+    }
+  }
+
+  async function pollRoom() {
+    if (!SYNC_URL || !activeShareRoom || pushTimer || isSwitching) return;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT')) return;
+    if (dragInfo.active || homeDragInfo.active || chipDragInfo.active || singlePhotoResizeState.active) return;
+
+    const roomId = activeShareRoom.roomId;
+    const remote = await pullRoom();
+    if (!remote || !remote.data || !activeShareRoom || activeShareRoom.roomId !== roomId || pushTimer || isSwitching) return;
+    if (Number(remote.rev) <= localRev) return;
+    try { applyRemote(remote); } catch (_) { return; }
+    saveStateToDB(true);
+    refreshView();
+  }
+
+  function refreshView() {
+    if (activeFolderId && !notes.some(n => n.id === activeFolderId)) activeFolderId = null;
+    if (!$('editor-view').classList.contains('hidden')) {
+      if (notes.some(n => n.id === currentNoteId)) renderEditor(); else goHome();
+    } else if (!$('trash-view').classList.contains('hidden')) {
+      renderTrashList();
+    } else {
+      renderHome();
+    }
+  }
+
+  setInterval(pollRoom, SYNC_POLL_MS);
+
+  // 현재 공간(개인방 또는 공유방) 데이터를 메모리로 불러온다
+  async function loadScope() {
+    const loaded = await loadStateFromDB(getStorageScopeKey());
+    if (loaded && Array.isArray(loaded.notes)) {
+      notes = loaded.notes;
+      trashedNotes = loaded.trashedNotes || [];
+      recentTabIds = loaded.recentTabIds || [];
+      localRev = loaded.rev || 0;
+      if (loaded.baseBgColors) baseBgColors = loaded.baseBgColors;
+      if (loaded.baseBlockColors) baseBlockColors = loaded.baseBlockColors;
+      if (loaded.cpRecentColors) cpRecentColors = loaded.cpRecentColors;
+    } else {
+      notes = getInitialGuideNotes();
+      if (activeShareRoom) notes[0].title = activeShareRoom.roomTitle;
+      trashedNotes = [];
+      recentTabIds = [notes[0].id];
+      localRev = 0;
+    }
+
+    if (activeShareRoom && SYNC_URL) {
+      const remote = await pullRoom();
+      if (remote === null) {
+        pushRoom();
+      } else if (remote && remote.data) {
+        if (Number(remote.rev) > localRev) {
+          try { applyRemote(remote); } catch (_) {}
+        } else if (Number(remote.rev) < localRev) {
+          schedulePush();
+        }
+      }
+    }
+    saveStateToDB(true);
+  }
+
+  // ================= 공간(개인방 / 공유방) 전환 =================
+  async function switchSpace(target) {
+    if (isSwitching) return;
+    isSwitching = true;
+    try {
+      if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; await pushRoom(); }
+      saveStateToDB(true);
+
+      if (target.type === 'room') {
+        let room = savedShareRooms.find(r => r.roomId === target.roomId);
+        if (!room) {
+          room = { roomId: target.roomId, roomTitle: target.roomTitle || '공유방', createdAt: Date.now() };
+          savedShareRooms.push(room);
+        }
+        activeShareRoom = room;
+      } else {
+        activeShareRoom = null;
+        currentProfileId = target.id;
+      }
+      saveProfilesMeta();
+      activeFolderId = null;
+      await loadScope();
+      renderHome();
+    } finally {
+      isSwitching = false;
+    }
+  }
+
+  let spacePane = 'personal';
+
+  function openSpaceModal() {
+    setSpacePane(activeShareRoom ? 'shared' : 'personal');
+    $('space-modal').classList.remove('hidden');
+  }
+
+  function closeSpaceModal(e) {
+    if (!e || e.target.id === 'space-modal') $('space-modal').classList.add('hidden');
+  }
+
+  function toggleSpacePane() {
+    setSpacePane(spacePane === 'personal' ? 'shared' : 'personal');
+  }
+
+  function setSpacePane(pane) {
+    spacePane = pane;
+    $('space-pane-personal').classList.toggle('hidden', pane !== 'personal');
+    $('space-pane-shared').classList.toggle('hidden', pane !== 'shared');
+    $('space-modal-title').textContent = pane === 'personal' ? '개인방' : '공유방';
+    renderSpaceList();
+  }
+
+  function renderSpaceList() {
+    const rowCls = (cur) => `p-3 rounded-xl border flex justify-between items-center gap-2 cursor-pointer ${
+      cur ? 'border-purple-400 bg-[#EDE9FE] text-purple-950' : 'border-gray-200 bg-gray-50 text-gray-800'}`;
+
+    $('personal-list').innerHTML = profiles.map(p => `
+      <div onclick="enterProfile('${p.id}')" class="${rowCls(!activeShareRoom && p.id === currentProfileId)}">
+        <span class="text-xs font-bold truncate">${esc(p.name)}</span>
+        <span class="text-[11px] font-bold shrink-0">${!activeShareRoom && p.id === currentProfileId ? '현재' : ''}</span>
+      </div>
+    `).join('');
+
+    $('room-list').innerHTML = savedShareRooms.length === 0
+      ? '<div class="text-center text-xs text-gray-400 py-4">참여 중인 공유방이 없습니다.</div>'
+      : savedShareRooms.map(r => {
+        const cur = activeShareRoom?.roomId === r.roomId;
+        return `
+          <div onclick="enterRoom('${r.roomId}')" class="${rowCls(cur)}">
+            <span class="text-xs font-bold truncate">${esc(r.roomTitle)}</span>
+            <span class="flex items-center gap-2 shrink-0">
+              ${cur ? '<span class="text-[11px] font-bold">현재</span>' : ''}
+              <button type="button" onclick="removeSavedRoom(event, '${r.roomId}')" title="공유방 나가기"
+                class="w-6 h-6 rounded-full bg-white border border-gray-200 text-gray-500 text-xs font-bold flex items-center justify-center">×</button>
+            </span>
+          </div>
+        `;
+      }).join('');
+  }
+
+  async function enterProfile(id) {
+    closeSpaceModal();
+    if (activeShareRoom || id !== currentProfileId) await switchSpace({ type: 'profile', id });
+  }
+
+  async function enterRoom(id) {
+    closeSpaceModal();
+    if (activeShareRoom?.roomId !== id) await switchSpace({ type: 'room', roomId: id });
+  }
+
+  async function createNewProfile() {
+    const input = $('new-profile-name');
+    const name = input.value.trim();
+    if (!name) return;
+    const newId = 'user_' + Date.now();
+    profiles.push({ id: newId, name });
+    saveProfilesMeta();
+    input.value = '';
+    closeSpaceModal();
+    await switchSpace({ type: 'profile', id: newId });
+  }
+
+  // ================= 공유방: 만들기 / 초대 링크 / 나가기 =================
+  async function createUniqueShareRoom() {
+    const input = $('share-room-title-input');
+    const roomTitle = (input.value || '').trim() || '공유 노트방';
+    input.value = '';
+    if (isSwitching) return;
+    isSwitching = true;
+    try {
+      if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; await pushRoom(); }
+      saveStateToDB(true);
+      const room = { roomId: generateUniqueRoomId(), roomTitle, createdAt: Date.now() };
+      savedShareRooms.push(room);
+      activeShareRoom = room;
+      saveProfilesMeta();
+
+      notes = getInitialGuideNotes();
+      notes[0].title = roomTitle;
+      trashedNotes = [];
+      recentTabIds = [notes[0].id];
+      activeFolderId = null;
+      localRev = Date.now();
+      saveStateToDB(true);
+      pushRoom();
+      closeSpaceModal();
+      renderHome();
+    } finally {
+      isSwitching = false;
+    }
+  }
+
+  function parseInvite(raw) {
+    const s = (raw || '').trim();
+    const m = s.match(/[?&](?:r|room)=([^&#\s]+)/);
+    if (!m) return null;
+    let roomId = '';
+    let roomTitle = '';
+    try { roomId = decodeURIComponent(m[1]).replace(/[^\w-]/g, ''); } catch (_) { return null; }
+    const n = s.match(/[?&]name=([^&#\s]+)/);
+    if (n) { try { roomTitle = decodeURIComponent(n[1]); } catch (_) {} }
+    return roomId ? { roomId, roomTitle } : null;
+  }
+
+  async function joinShareRoomByLink() {
+    const input = $('join-room-code-input');
+    const invite = parseInvite(input.value);
+    if (!invite) { alert('올바른 초대 링크가 아닙니다.'); return; }
+    input.value = '';
+    closeSpaceModal();
+    const known = savedShareRooms.find(r => r.roomId === invite.roomId);
+    await switchSpace({ type: 'room', roomId: invite.roomId, roomTitle: known?.roomTitle || invite.roomTitle || '공유방' });
+  }
+
+  function getInviteUrl() {
+    const base = window.location.href.split(/[?#]/)[0];
+    return `${base}?r=${encodeURIComponent(activeShareRoom.roomId)}`;
+  }
+
+  function flashBanner(msg) {
+    const el = $('shared-room-banner-text');
+    el.textContent = msg;
+    setTimeout(() => { if (activeShareRoom) el.textContent = activeShareRoom.roomTitle; }, 1500);
+  }
+
+  async function copyInviteLink() {
+    if (!activeShareRoom) return;
+    const url = getInviteUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+      flashBanner('초대 링크 복사됨');
+    } catch (_) {
+      prompt('초대 링크를 복사하세요', url);
+    }
+  }
+
+  async function sendInviteLink() {
+    if (!activeShareRoom) return;
+    if (!navigator.share) { copyInviteLink(); return; }
+    try {
+      await navigator.share({ title: activeShareRoom.roomTitle, text: `'${activeShareRoom.roomTitle}' 공유방에 초대합니다.`, url: getInviteUrl() });
+    } catch (_) {}
+  }
+
+  function leaveActiveRoom() {
+    if (activeShareRoom) removeSavedRoom(null, activeShareRoom.roomId);
+  }
+
+  // 공유방에서 완전히 나가고 목록·이 기기의 저장 데이터를 삭제
+  async function removeSavedRoom(e, roomId) {
+    if (e) e.stopPropagation();
+    const room = savedShareRooms.find(r => r.roomId === roomId);
+    if (!room || isSwitching) return;
+    if (!confirm(`'${room.roomTitle}' 공유방에서 나갈까요?\n이 기기의 방 목록과 저장된 내용이 삭제됩니다.`)) return;
+
+    const wasActive = activeShareRoom?.roomId === roomId;
+    if (wasActive && pushTimer) { clearTimeout(pushTimer); pushTimer = null; await pushRoom(); }
+
+    savedShareRooms = savedShareRooms.filter(r => r.roomId !== roomId);
+    const key = `room_${roomId}`;
+    try { localStorage.removeItem(`postit_backup_${key}`); } catch (_) {}
+    if (dbInstance) { try { dbInstance.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(key); } catch (_) {} }
+
+    if (wasActive) {
+      activeShareRoom = null;
+      activeFolderId = null;
+      saveProfilesMeta();
+      await loadScope();
+      renderHome();
+    } else {
+      saveProfilesMeta();
+    }
+    if (!$('space-modal').classList.contains('hidden')) renderSpaceList();
+  }
+
+  // ================= 개인방 백업 (JSON) =================
+  async function exportBackup() {
+    let src = { notes, trashedNotes, baseBgColors, baseBlockColors, cpRecentColors };
+    if (activeShareRoom) {
+      const saved = await loadStateFromDB(currentProfileId);
+      if (!saved || !Array.isArray(saved.notes)) { alert('저장된 개인방 데이터가 없습니다.'); return; }
+      src = saved;
+    }
+    const profile = profiles.find(p => p.id === currentProfileId);
+    const backup = {
+      app: 'postit-notes',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      profileName: profile?.name || '',
+      notes: src.notes,
+      trashedNotes: src.trashedNotes || [],
+      baseBgColors: src.baseBgColors,
+      baseBlockColors: src.baseBlockColors,
+      cpRecentColors: src.cpRecentColors
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `postit-backup-${(profile?.name || 'my').replace(/[\\/:*?"<>|]/g, '')}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function pickBackupFile() {
+    const input = $('backup-file-input');
+    input.value = '';
+    input.click();
+  }
+
+  function handleBackupFile(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      let data;
+      try {
+        data = JSON.parse(reader.result);
+        if (!data || data.app !== 'postit-notes' || !Array.isArray(data.notes)) throw new Error('invalid');
+      } catch (_) {
+        alert('백업 파일을 읽을 수 없습니다.');
+        return;
+      }
+      if (!confirm('현재 개인방의 노트가 백업 파일 내용으로 바뀝니다. 계속할까요?')) return;
+
+      if (activeShareRoom) await switchSpace({ type: 'profile', id: currentProfileId });
+      notes = sanitizeNotes(data.notes);
+      trashedNotes = sanitizeNotes(data.trashedNotes);
+      recentTabIds = [];
+      if (Array.isArray(data.baseBgColors)) baseBgColors = data.baseBgColors.filter(c => SAFE_COLOR.test(c));
+      if (Array.isArray(data.baseBlockColors)) baseBlockColors = data.baseBlockColors.filter(c => SAFE_COLOR.test(c));
+      if (Array.isArray(data.cpRecentColors)) cpRecentColors = data.cpRecentColors.filter(c => SAFE_COLOR.test(c));
+      activeFolderId = null;
+      saveStateToDB(true);
+      closeSpaceModal();
+      renderHome();
+    };
+    reader.readAsText(file);
+  }
+
+  // ================= 공통 UI 유틸 =================
   document.addEventListener('focusin', (e) => {
     const blockEl = e.target.closest?.('.block-item[data-block-id]');
-    if (blockEl) {
-      activeEditingBlockId = blockEl.getAttribute('data-block-id');
-    }
+    if (blockEl) activeEditingBlockId = blockEl.getAttribute('data-block-id');
   });
 
   function markActiveBlock(blockId) {
@@ -978,28 +1208,24 @@
   function autoResizeTextarea(el, minHeightPx = 32) {
     if (!el) return;
     el.style.height = minHeightPx + 'px';
-    const nextH = Math.max(minHeightPx, el.scrollHeight);
-    el.style.height = nextH + 'px';
+    el.style.height = Math.max(minHeightPx, el.scrollHeight) + 'px';
   }
 
   function resizeAllAutoTextareas() {
     document.querySelectorAll('.direct-sheet-line').forEach(el => autoResizeSheetLine(el));
     document.querySelectorAll('.auto-wrap-input').forEach(el => {
-      const minH = Number(el.getAttribute('data-min-h')) || 28;
-      autoResizeTextarea(el, minH);
+      autoResizeTextarea(el, Number(el.getAttribute('data-min-h')) || 28);
     });
   }
 
   (function initKeyboardViewportAdjust() {
     if (!window.visualViewport) return;
     const adjustBarForKeyboard = () => {
-      const bar = document.getElementById('editor-bottom-bar');
-      const canvas = document.getElementById('editor-canvas');
+      const bar = $('editor-bottom-bar');
+      const canvas = $('editor-canvas');
       if (!bar || !canvas) return;
-
       const vv = window.visualViewport;
       const keyboardHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-
       if (keyboardHeight > 80) {
         bar.style.bottom = `${keyboardHeight}px`;
         canvas.style.paddingBottom = `${keyboardHeight + 88}px`;
@@ -1014,11 +1240,10 @@
 
   function isDarkColor(colorStr) {
     if (!colorStr || colorStr === 'transparent') return false;
-    if (colorStr.startsWith('rgba') || colorStr.startsWith('rgb')) {
+    if (colorStr.startsWith('rgb')) {
       const nums = colorStr.match(/[\d.]+/g);
       if (!nums || nums.length < 3) return false;
-      const r = Number(nums[0]), g = Number(nums[1]), b = Number(nums[2]);
-      return (r * 299 + g * 587 + b * 114) / 1000 < 135;
+      return (Number(nums[0]) * 299 + Number(nums[1]) * 587 + Number(nums[2]) * 114) / 1000 < 135;
     }
     let hex = colorStr.replace('#', '');
     if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
@@ -1036,7 +1261,7 @@
       isDark: dark,
       titleColor: dark ? '#F9FAFB' : '#111827',
       subColor: dark ? '#D1D5DB' : '#4B5563',
-      mutedColor: dark ? '#9CA3AF' : '#9CA3AF',
+      mutedColor: '#9CA3AF',
       borderColor: dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.12)',
       lineColor: dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.08)',
       dotColor: dark ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.2)',
@@ -1055,277 +1280,61 @@
     const stroke = isSelected ? '#4C1D95' : '#4B5563';
     const fillSoft = isSelected ? '#DDD6FE' : '#E5E7EB';
     const accent = isSelected ? '#A78BFA' : '#D1D5DB';
+    const open = '<svg viewBox="0 0 100 54" class="w-full h-11 mb-1">';
 
     if (type === 'left-photo') {
-      return `
-        <svg viewBox="0 0 100 54" class="w-full h-11 mb-1">
-          <rect x="4" y="8" width="10" height="10" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
-          <rect x="19" y="8" width="26" height="38" rx="4" fill="${accent}"/>
-          <rect x="51" y="10" width="43" height="7" rx="2" fill="${stroke}"/>
-          <rect x="51" y="23" width="35" height="5" rx="2" fill="${fillSoft}"/>
-          <rect x="51" y="33" width="28" height="5" rx="2" fill="${fillSoft}"/>
-        </svg>`;
+      return `${open}
+        <rect x="4" y="8" width="10" height="10" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
+        <rect x="19" y="8" width="26" height="38" rx="4" fill="${accent}"/>
+        <rect x="51" y="10" width="43" height="7" rx="2" fill="${stroke}"/>
+        <rect x="51" y="23" width="35" height="5" rx="2" fill="${fillSoft}"/>
+        <rect x="51" y="33" width="28" height="5" rx="2" fill="${fillSoft}"/></svg>`;
     }
     if (type === 'right-photo') {
-      return `
-        <svg viewBox="0 0 100 54" class="w-full h-11 mb-1">
-          <rect x="4" y="8" width="10" height="10" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
-          <rect x="19" y="10" width="43" height="7" rx="2" fill="${stroke}"/>
-          <rect x="19" y="23" width="35" height="5" rx="2" fill="${fillSoft}"/>
-          <rect x="19" y="33" width="28" height="5" rx="2" fill="${fillSoft}"/>
-          <rect x="68" y="8" width="26" height="38" rx="4" fill="${accent}"/>
-        </svg>`;
+      return `${open}
+        <rect x="4" y="8" width="10" height="10" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
+        <rect x="19" y="10" width="43" height="7" rx="2" fill="${stroke}"/>
+        <rect x="19" y="23" width="35" height="5" rx="2" fill="${fillSoft}"/>
+        <rect x="19" y="33" width="28" height="5" rx="2" fill="${fillSoft}"/>
+        <rect x="68" y="8" width="26" height="38" rx="4" fill="${accent}"/></svg>`;
     }
     if (type === 'top-photo') {
-      return `
-        <svg viewBox="0 0 100 54" class="w-full h-11 mb-1">
-          <rect x="4" y="6" width="9" height="9" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
-          <rect x="18" y="7" width="48" height="7" rx="2" fill="${stroke}"/>
-          <rect x="4" y="21" width="28" height="27" rx="4" fill="${accent}"/>
-          <rect x="36" y="21" width="28" height="27" rx="4" fill="${accent}"/>
-          <rect x="68" y="21" width="28" height="27" rx="4" fill="${fillSoft}"/>
-        </svg>`;
+      return `${open}
+        <rect x="4" y="6" width="9" height="9" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
+        <rect x="18" y="7" width="48" height="7" rx="2" fill="${stroke}"/>
+        <rect x="4" y="21" width="28" height="27" rx="4" fill="${accent}"/>
+        <rect x="36" y="21" width="28" height="27" rx="4" fill="${accent}"/>
+        <rect x="68" y="21" width="28" height="27" rx="4" fill="${fillSoft}"/></svg>`;
     }
     if (type === 'photo-only') {
-      return `
-        <svg viewBox="0 0 100 54" class="w-full h-11 mb-1">
-          <rect x="6" y="8" width="40" height="38" rx="5" fill="${accent}"/>
-          <rect x="54" y="8" width="40" height="38" rx="5" fill="${fillSoft}"/>
-        </svg>`;
+      return `${open}
+        <rect x="6" y="8" width="40" height="38" rx="5" fill="${accent}"/>
+        <rect x="54" y="8" width="40" height="38" rx="5" fill="${fillSoft}"/></svg>`;
     }
     if (type === 'split-slim') {
-      return `
-        <svg viewBox="0 0 100 54" class="w-full h-11 mb-1">
-          <rect x="4" y="21" width="10" height="10" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
-          <rect x="18" y="22" width="27" height="8" rx="2.5" fill="${stroke}"/>
-          <line x1="50" y1="15" x2="50" y2="39" stroke="${fillSoft}" stroke-width="2"/>
-          <rect x="55" y="21" width="10" height="10" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
-          <rect x="69" y="22" width="27" height="8" rx="2.5" fill="${stroke}"/>
-        </svg>`;
+      return `${open}
+        <rect x="4" y="21" width="10" height="10" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
+        <rect x="18" y="22" width="27" height="8" rx="2.5" fill="${stroke}"/>
+        <line x1="50" y1="15" x2="50" y2="39" stroke="${fillSoft}" stroke-width="2"/>
+        <rect x="55" y="21" width="10" height="10" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
+        <rect x="69" y="22" width="27" height="8" rx="2.5" fill="${stroke}"/></svg>`;
     }
     if (type === 'memo') {
-      return `
-        <svg viewBox="0 0 100 54" class="w-full h-11 mb-1">
-          <rect x="4" y="8" width="10" height="10" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
-          <rect x="20" y="9" width="52" height="8" rx="2" fill="${stroke}"/>
-          <rect x="20" y="24" width="74" height="6" rx="2" fill="${fillSoft}"/>
-          <rect x="20" y="35" width="60" height="6" rx="2" fill="${fillSoft}"/>
-        </svg>`;
+      return `${open}
+        <rect x="4" y="8" width="10" height="10" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/>
+        <rect x="20" y="9" width="52" height="8" rx="2" fill="${stroke}"/>
+        <rect x="20" y="24" width="74" height="6" rx="2" fill="${fillSoft}"/>
+        <rect x="20" y="35" width="60" height="6" rx="2" fill="${fillSoft}"/></svg>`;
     }
     if (type === 'plain-text') {
-      return `
-        <svg viewBox="0 0 100 54" class="w-full h-11 mb-1">
-          <rect x="10" y="12" width="80" height="6" rx="2" fill="${stroke}"/>
-          <rect x="10" y="24" width="68" height="6" rx="2" fill="${fillSoft}"/>
-          <rect x="10" y="36" width="52" height="6" rx="2" fill="${fillSoft}"/>
-        </svg>`;
+      return `${open}
+        <rect x="10" y="12" width="80" height="6" rx="2" fill="${stroke}"/>
+        <rect x="10" y="24" width="68" height="6" rx="2" fill="${fillSoft}"/>
+        <rect x="10" y="36" width="52" height="6" rx="2" fill="${fillSoft}"/></svg>`;
     }
-    return `
-      <svg viewBox="0 0 100 54" class="w-full h-11 mb-1">
-        <rect x="4" y="20" width="12" height="12" rx="2.5" fill="none" stroke="${stroke}" stroke-width="2"/>
-        <rect x="22" y="22" width="72" height="9" rx="3" fill="${stroke}"/>
-      </svg>`;
-  }
-
-  // ================= 고유 방 ID 기반 공유방 관리 =================
-  function openShareRoomModal() {
-    renderSavedRoomsList();
-    document.getElementById('share-room-modal').classList.remove('hidden');
-  }
-
-  function closeShareRoomModal(e) {
-    if (!e || e.target.id === 'share-room-modal') {
-      document.getElementById('share-room-modal').classList.add('hidden');
-    }
-  }
-
-  function renderSavedRoomsList() {
-    const listEl = document.getElementById('saved-rooms-list');
-    if (!savedShareRooms.length) {
-      listEl.innerHTML = '';
-      return;
-    }
-    listEl.innerHTML = `
-      <div class="text-[11px] font-bold text-gray-500 mb-1">최근 참여 공유방</div>
-      ${savedShareRooms.map(r => `
-        <button type="button" onclick="activateShareRoom('${r.roomId}', '${escapeSingleQuote(r.roomTitle || '공유방')}')"
-          class="w-full p-2.5 rounded-xl bg-gray-50 hover:bg-[#F5F3FF] border border-gray-200 flex justify-between items-center text-left">
-          <span class="text-xs font-bold text-gray-800 truncate">${r.roomTitle || '이름 없는 방'}</span>
-          <span class="text-[10px] font-mono text-gray-500 shrink-0 ml-2">${r.roomId}</span>
-        </button>
-      `).join('')}
-    `;
-  }
-
-  function escapeSingleQuote(str) {
-    return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-  }
-
-  async function createUniqueShareRoom() {
-    const titleInput = document.getElementById('share-room-title-input');
-    const roomTitle = (titleInput.value || '').trim() || '공유 노트방';
-    const roomId = generateUniqueRoomId(); // 이름이 같아도 고유 ID를 부여해 충돌 방지
-
-    const roomObj = { roomId, roomTitle, createdAt: Date.now() };
-    savedShareRooms = [roomObj, ...savedShareRooms.filter(r => r.roomId !== roomId)].slice(0, 10);
-
-    activeShareRoom = roomObj;
-    saveProfilesMeta();
-
-    notes = getInitialGuideNotes();
-    notes[0].title = `${roomTitle}`;
-    trashedNotes = [];
-    recentTabIds = [notes[0].id];
-    activeFolderId = null;
-    saveStateToDB();
-
-    titleInput.value = '';
-    closeShareRoomModal();
-    renderHome();
-  }
-
-  function extractRoomIdFromInput(raw) {
-    const trimmed = (raw || '').trim();
-    if (!trimmed) return '';
-    try {
-      const url = new URL(trimmed);
-      const paramRoom = url.searchParams.get('room');
-      if (paramRoom) return paramRoom.trim();
-    } catch (_) {}
-    return trimmed;
-  }
-
-  function joinShareRoomByCode() {
-    const input = document.getElementById('join-room-code-input');
-    const roomId = extractRoomIdFromInput(input.value);
-    if (!roomId) return;
-
-    const existingMeta = savedShareRooms.find(r => r.roomId === roomId);
-    const roomTitle = existingMeta?.roomTitle || `공유방 (${roomId.slice(-6)})`;
-    input.value = '';
-    closeShareRoomModal();
-    activateShareRoom(roomId, roomTitle);
-  }
-
-  async function activateShareRoom(roomId, roomTitle) {
-    saveStateToDB();
-    const roomObj = { roomId, roomTitle, createdAt: Date.now() };
-    savedShareRooms = [roomObj, ...savedShareRooms.filter(r => r.roomId !== roomId)].slice(0, 10);
-    activeShareRoom = roomObj;
-    saveProfilesMeta();
-
-    const loaded = await loadStateFromDB(`room_${roomId}`);
-    if (loaded && Array.isArray(loaded.notes)) {
-      notes = loaded.notes;
-      trashedNotes = loaded.trashedNotes || [];
-      recentTabIds = loaded.recentTabIds || (notes[0] ? [notes[0].id] : []);
-      if (loaded.roomMeta?.roomTitle) {
-        activeShareRoom.roomTitle = loaded.roomMeta.roomTitle;
-        saveProfilesMeta();
-      }
-    } else {
-      notes = getInitialGuideNotes();
-      notes[0].title = roomTitle;
-      trashedNotes = [];
-      recentTabIds = [notes[0].id];
-      saveStateToDB();
-    }
-
-    activeFolderId = null;
-    renderHome();
-  }
-
-  async function leaveSharedRoom() {
-    if (!activeShareRoom) return;
-    saveStateToDB();
-    activeShareRoom = null;
-    saveProfilesMeta();
-
-    const loaded = await loadStateFromDB(currentProfileId);
-    if (loaded && Array.isArray(loaded.notes)) {
-      notes = loaded.notes;
-      trashedNotes = loaded.trashedNotes || [];
-      recentTabIds = loaded.recentTabIds || [];
-    } else {
-      notes = getInitialGuideNotes();
-      trashedNotes = [];
-      recentTabIds = ['guide_note_1'];
-    }
-    activeFolderId = null;
-    renderHome();
-  }
-
-  function copyShareInviteLink() {
-    if (!activeShareRoom) return;
-    const baseUrl = window.location.href.split('?')[0];
-    const shareUrl = `${baseUrl}?room=${encodeURIComponent(activeShareRoom.roomId)}`;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(shareUrl).catch(() => {});
-    }
-    const bannerText = document.getElementById('shared-room-banner-text');
-    const prev = bannerText.textContent;
-    bannerText.textContent = `초대 링크 복사됨 (${activeShareRoom.roomId})`;
-    setTimeout(() => { bannerText.textContent = prev; }, 1800);
-  }
-
-  // ================= 개인별 독립 공간(프로필) 관리 =================
-  function openProfileModal() {
-    renderProfileList();
-    document.getElementById('profile-modal').classList.remove('hidden');
-  }
-
-  function closeProfileModal(e) {
-    if (!e || e.target.id === 'profile-modal') {
-      document.getElementById('profile-modal').classList.add('hidden');
-    }
-  }
-
-  function renderProfileList() {
-    document.getElementById('profile-list').innerHTML = profiles.map(p => {
-      const isCurrent = !activeShareRoom && p.id === currentProfileId;
-      return `
-        <div onclick="switchProfile('${p.id}')"
-          class="p-3 rounded-xl border flex justify-between items-center cursor-pointer ${
-            isCurrent ? 'border-purple-400 bg-[#EDE9FE] text-purple-950' : 'border-gray-200 bg-gray-50 text-gray-800'
-          }">
-          <span class="text-xs font-bold">${p.name}</span>
-          <span class="text-[11px] font-bold">${isCurrent ? '현재 사용 중' : '전환'}</span>
-        </div>
-      `;
-    }).join('');
-  }
-
-  async function switchProfile(profileId) {
-    saveStateToDB();
-    activeShareRoom = null;
-    currentProfileId = profileId;
-    saveProfilesMeta();
-
-    const loaded = await loadStateFromDB(profileId);
-    if (loaded && Array.isArray(loaded.notes)) {
-      notes = loaded.notes;
-      trashedNotes = loaded.trashedNotes || [];
-      recentTabIds = loaded.recentTabIds || [];
-    } else {
-      notes = getInitialGuideNotes();
-      trashedNotes = [];
-      recentTabIds = ['guide_note_1'];
-      saveStateToDB();
-    }
-    activeFolderId = null;
-    closeProfileModal();
-    renderHome();
-  }
-
-  async function createNewProfile() {
-    const input = document.getElementById('new-profile-name');
-    const name = input.value.trim();
-    if (!name) return;
-    const newId = 'user_' + Date.now();
-    profiles.push({ id: newId, name });
-    saveProfilesMeta();
-    input.value = '';
-    await switchProfile(newId);
+    return `${open}
+      <rect x="4" y="20" width="12" height="12" rx="2.5" fill="none" stroke="${stroke}" stroke-width="2"/>
+      <rect x="22" y="22" width="72" height="9" rx="3" fill="${stroke}"/></svg>`;
   }
 
   // ================= 속지 직접 터치 글쓰기 =================
@@ -1335,10 +1344,7 @@
       renderEditor();
       return;
     }
-
-    if (pendingPhotoInsertMode || isProcessingSingleUpload || e.target.closest('.photo-insert-slot-btn')) {
-      return;
-    }
+    if (pendingPhotoInsertMode || isProcessingSingleUpload || e.target.closest('.photo-insert-slot-btn')) return;
     if (e.target.closest('.block-item') || e.target.id === 'editor-title-input') return;
 
     const note = notes.find(n => n.id === currentNoteId);
@@ -1352,45 +1358,30 @@
     }
 
     const newId = 'b' + Date.now();
-    note.blocks.push({
-      id: newId,
-      type: 'plain-text',
-      done: false,
-      title: '',
-      memo: '',
-      cardBg: 'transparent',
-      photos: [],
-      subChecks: []
-    });
+    note.blocks.push({ id: newId, type: 'plain-text', done: false, title: '', memo: '', cardBg: 'transparent', photos: [], subChecks: [] });
     activeEditingBlockId = newId;
     saveStateToDB();
     renderEditor();
 
     requestAnimationFrame(() => {
       const ta = document.querySelector(`[data-block-id="${newId}"] textarea`);
-      if (ta) {
-        autoResizeSheetLine(ta);
-        ta.focus();
-      }
+      if (ta) { autoResizeSheetLine(ta); ta.focus(); }
     });
   }
 
   function autoResizeSheetLine(el) {
     el.style.height = '32px';
-    const snapped = Math.max(32, Math.ceil(el.scrollHeight / 32) * 32);
-    el.style.height = snapped + 'px';
+    el.style.height = Math.max(32, Math.ceil(el.scrollHeight / 32) * 32) + 'px';
   }
 
   // ================= 중간 위치 선택 사진 추가 & 사진 수정 모드 =================
   function startPhotoInsertMode(mode) {
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
-
     if (note.blocks.length === 0) {
       selectPhotoInsertIndex(null, 0, mode);
       return;
     }
-
     pendingPhotoInsertMode = mode;
     renderEditor();
   }
@@ -1409,24 +1400,15 @@
     pendingPhotoInsertMode = null;
     renderEditor();
 
-    if (mode === 'camera') {
-      const camInput = document.getElementById('single-camera-input');
-      camInput.value = '';
-      camInput.click();
-    } else {
-      const galInput = document.getElementById('single-gallery-input');
-      galInput.value = '';
-      galInput.click();
-    }
+    const input = $(mode === 'camera' ? 'single-camera-input' : 'single-gallery-input');
+    input.value = '';
+    input.click();
   }
 
   async function handleSinglePhotoUpload(e) {
     if (isProcessingSingleUpload) return;
     const file = e.target.files?.[0];
-    if (!file) {
-      pendingPhotoInsertIndex = null;
-      return;
-    }
+    if (!file) { pendingPhotoInsertIndex = null; return; }
 
     isProcessingSingleUpload = true;
     try {
@@ -1435,17 +1417,7 @@
 
       const dataUrl = await compressAndPersistImage(file);
       const newId = 'b' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-      const newPhotoBlock = {
-        id: newId,
-        type: 'single-photo',
-        done: false,
-        title: '',
-        memo: '',
-        cardBg: 'transparent',
-        photoWidth: 220,
-        photos: [dataUrl],
-        subChecks: []
-      };
+      const newPhotoBlock = { id: newId, type: 'single-photo', done: false, title: '', memo: '', cardBg: 'transparent', photoWidth: 220, photos: [dataUrl], subChecks: [] };
 
       if (typeof pendingPhotoInsertIndex === 'number' && pendingPhotoInsertIndex >= 0 && pendingPhotoInsertIndex <= note.blocks.length) {
         note.blocks.splice(pendingPhotoInsertIndex, 0, newPhotoBlock);
@@ -1496,8 +1468,7 @@
     e.preventDefault();
     const note = notes.find(n => n.id === currentNoteId);
     const block = note?.blocks.find(b => b.id === singlePhotoResizeState.blockId);
-    const card = document.querySelector(`[data-block-id="${singlePhotoResizeState.blockId}"]`);
-    const imgBox = card?.querySelector('.single-photo-box');
+    const imgBox = document.querySelector(`[data-block-id="${singlePhotoResizeState.blockId}"] .single-photo-box`);
     if (!block || !imgBox) return;
 
     const newW = Math.max(90, Math.min(480, Math.round(singlePhotoResizeState.startW + (e.clientX - singlePhotoResizeState.startX))));
@@ -1545,16 +1516,13 @@
   }
 
   function renderPagedLayoutCarousel(targetKey, selectedId, onClickFnName) {
-    const track = document.getElementById(`${targetKey}-layout-carousel`);
-    const dotsWrap = document.getElementById(`${targetKey}-layout-dots`);
-    if (!track || !dotsWrap) return;
+    const track = $(`${targetKey}-layout-carousel`);
+    if (!track || !$(`${targetKey}-layout-dots`)) return;
 
     const totalPages = Math.ceil(ALL_LAYOUTS.length / ITEMS_PER_PAGE);
     let pagesHTML = '';
-
     for (let p = 0; p < totalPages; p++) {
-      const slice = ALL_LAYOUTS.slice(p * ITEMS_PER_PAGE, (p + 1) * ITEMS_PER_PAGE);
-      const cardsHTML = slice.map(l => {
+      const cardsHTML = ALL_LAYOUTS.slice(p * ITEMS_PER_PAGE, (p + 1) * ITEMS_PER_PAGE).map(l => {
         const isSelected = l.id === selectedId;
         return `
           <button type="button" onclick="${onClickFnName}('${l.id}', ${p})"
@@ -1572,29 +1540,24 @@
     track.innerHTML = pagesHTML;
     const savedPage = carouselPages[targetKey] || 0;
     requestAnimationFrame(() => {
-      if (track.clientWidth > 0) {
-        track.scrollLeft = track.clientWidth * savedPage;
-      }
+      if (track.clientWidth > 0) track.scrollLeft = track.clientWidth * savedPage;
     });
     renderPagedDots(targetKey);
   }
 
   function renderPagedDots(targetKey) {
-    const dotsWrap = document.getElementById(`${targetKey}-layout-dots`);
+    const dotsWrap = $(`${targetKey}-layout-dots`);
     if (!dotsWrap) return;
     const totalPages = Math.ceil(ALL_LAYOUTS.length / ITEMS_PER_PAGE);
     const activePage = carouselPages[targetKey] || 0;
-
     dotsWrap.innerHTML = Array.from({ length: totalPages }).map((_, pageIdx) => `
       <button type="button" onclick="goToCarouselPage('${targetKey}', ${pageIdx})"
-        class="h-2 rounded-full transition-all ${
-          pageIdx === activePage ? 'w-5 bg-purple-400' : 'w-2 bg-gray-300'
-        }"></button>
+        class="h-2 rounded-full transition-all ${pageIdx === activePage ? 'w-5 bg-purple-400' : 'w-2 bg-gray-300'}"></button>
     `).join('');
   }
 
   function handlePagedCarouselScroll(targetKey) {
-    const track = document.getElementById(`${targetKey}-layout-carousel`);
+    const track = $(`${targetKey}-layout-carousel`);
     if (!track || track.clientWidth === 0) return;
     const pageIdx = Math.round(track.scrollLeft / track.clientWidth);
     if (carouselPages[targetKey] !== pageIdx) {
@@ -1604,22 +1567,22 @@
   }
 
   function goToCarouselPage(targetKey, pageIdx) {
-    const track = document.getElementById(`${targetKey}-layout-carousel`);
+    const track = $(`${targetKey}-layout-carousel`);
     if (!track) return;
     carouselPages[targetKey] = pageIdx;
     track.scrollTo({ left: track.clientWidth * pageIdx, behavior: 'smooth' });
     renderPagedDots(targetKey);
   }
 
-  // ================= 커스텀 컬러 피커 로직 =================
+  // ================= 커스텀 컬러 피커 =================
   function hsvToHex(h, s, v) {
-    let f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
+    const f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
     const toHex = x => Math.round(x * 255).toString(16).padStart(2, '0').toUpperCase();
     return `#${toHex(f(5))}${toHex(f(3))}${toHex(f(1))}`;
   }
 
   function hexToHsv(hex) {
-    let clean = hex.replace('#', '');
+    const clean = hex.replace('#', '');
     if (clean.length !== 6) return null;
     const r = parseInt(clean.substring(0, 2), 16) / 255;
     const g = parseInt(clean.substring(2, 4), 16) / 255;
@@ -1630,8 +1593,6 @@
     const d = max - min;
     let h = 0;
     const s = max === 0 ? 0 : d / max;
-    const v = max;
-
     if (max !== min) {
       switch (max) {
         case r: h = (g - b) / d + (g < b ? 6 : 0); break;
@@ -1640,45 +1601,41 @@
       }
       h *= 60;
     }
-    return { h, s, v };
+    return { h, s, v: max };
   }
 
   function openCustomColorModal(target, initialHex) {
     cpTarget = target;
-    const startHex = (initialHex && initialHex.startsWith('#')) ? initialHex : '#FFFFFF';
-    const parsed = hexToHsv(startHex) || { h: 0, s: 0, v: 1 };
+    const parsed = hexToHsv((initialHex && initialHex.startsWith('#')) ? initialHex : '#FFFFFF') || { h: 0, s: 0, v: 1 };
     cpHue = parsed.h;
     cpSat = parsed.s;
     cpVal = parsed.v;
     updateColorPickerUI();
-    document.getElementById('custom-color-modal').classList.remove('hidden');
+    $('custom-color-modal').classList.remove('hidden');
   }
 
   function closeCustomColorModal(e) {
-    if (!e || e.target.id === 'custom-color-modal') {
-      document.getElementById('custom-color-modal').classList.add('hidden');
-    }
+    if (!e || e.target.id === 'custom-color-modal') $('custom-color-modal').classList.add('hidden');
   }
 
   function updateColorPickerUI() {
     const pureHueHex = hsvToHex(cpHue, 1, 1);
     const currentHex = hsvToHex(cpHue, cpSat, cpVal);
 
-    document.getElementById('cp-sv-panel').style.backgroundColor = pureHueHex;
-    const svThumb = document.getElementById('cp-sv-thumb');
+    $('cp-sv-panel').style.backgroundColor = pureHueHex;
+    const svThumb = $('cp-sv-thumb');
     svThumb.style.left = `${cpSat * 100}%`;
     svThumb.style.top = `${(1 - cpVal) * 100}%`;
 
-    const hueThumb = document.getElementById('cp-hue-thumb');
+    const hueThumb = $('cp-hue-thumb');
     hueThumb.style.left = `${(cpHue / 360) * 100}%`;
     hueThumb.style.backgroundColor = pureHueHex;
 
-    document.getElementById('cp-preview-swatch').style.backgroundColor = currentHex;
-    document.getElementById('cp-hex-input').value = currentHex.replace('#', '');
+    $('cp-preview-swatch').style.backgroundColor = currentHex;
+    $('cp-hex-input').value = currentHex.replace('#', '');
 
-    document.getElementById('cp-recent-list').innerHTML = cpRecentColors.map(hex => `
-      <button onclick="selectRecentPickerColor('${hex}')"
-        style="background-color:${hex}"
+    $('cp-recent-list').innerHTML = cpRecentColors.map(hex => `
+      <button onclick="selectRecentPickerColor('${hex}')" style="background-color:${hex}"
         class="w-9 h-9 rounded-xl border border-gray-200 shadow-sm active:scale-95"></button>
     `).join('');
   }
@@ -1694,15 +1651,13 @@
 
   function handleHexInput(val) {
     const clean = val.replace(/[^0-9a-fA-F]/g, '');
-    if (clean.length === 6) {
-      const parsed = hexToHsv('#' + clean);
-      if (parsed) {
-        cpHue = parsed.h;
-        cpSat = parsed.s;
-        cpVal = parsed.v;
-        updateColorPickerUI();
-      }
-    }
+    if (clean.length !== 6) return;
+    const parsed = hexToHsv('#' + clean);
+    if (!parsed) return;
+    cpHue = parsed.h;
+    cpSat = parsed.s;
+    cpVal = parsed.v;
+    updateColorPickerUI();
   }
 
   function applyCustomColor() {
@@ -1742,38 +1697,26 @@
     let draggingHue = false;
 
     const updateSV = (clientX, clientY) => {
-      const rect = document.getElementById('cp-sv-panel').getBoundingClientRect();
-      const x = Math.min(Math.max(0, clientX - rect.left), rect.width);
-      const y = Math.min(Math.max(0, clientY - rect.top), rect.height);
-      cpSat = x / rect.width;
-      cpVal = 1 - (y / rect.height);
+      const rect = $('cp-sv-panel').getBoundingClientRect();
+      cpSat = Math.min(Math.max(0, clientX - rect.left), rect.width) / rect.width;
+      cpVal = 1 - Math.min(Math.max(0, clientY - rect.top), rect.height) / rect.height;
       updateColorPickerUI();
     };
-
     const updateHue = (clientX) => {
-      const rect = document.getElementById('cp-hue-bar').getBoundingClientRect();
-      const x = Math.min(Math.max(0, clientX - rect.left), rect.width);
-      cpHue = (x / rect.width) * 360;
+      const rect = $('cp-hue-bar').getBoundingClientRect();
+      cpHue = (Math.min(Math.max(0, clientX - rect.left), rect.width) / rect.width) * 360;
       updateColorPickerUI();
     };
 
     document.addEventListener('DOMContentLoaded', () => {
-      const svPanel = document.getElementById('cp-sv-panel');
-      const hueBar = document.getElementById('cp-hue-bar');
+      const svPanel = $('cp-sv-panel');
+      const hueBar = $('cp-hue-bar');
 
-      svPanel.addEventListener('pointerdown', (e) => {
-        draggingSV = true;
-        svPanel.setPointerCapture(e.pointerId);
-        updateSV(e.clientX, e.clientY);
-      });
+      svPanel.addEventListener('pointerdown', (e) => { draggingSV = true; svPanel.setPointerCapture(e.pointerId); updateSV(e.clientX, e.clientY); });
       svPanel.addEventListener('pointermove', (e) => { if (draggingSV) updateSV(e.clientX, e.clientY); });
       svPanel.addEventListener('pointerup', () => { draggingSV = false; });
 
-      hueBar.addEventListener('pointerdown', (e) => {
-        draggingHue = true;
-        hueBar.setPointerCapture(e.pointerId);
-        updateHue(e.clientX);
-      });
+      hueBar.addEventListener('pointerdown', (e) => { draggingHue = true; hueBar.setPointerCapture(e.pointerId); updateHue(e.clientX); });
       hueBar.addEventListener('pointermove', (e) => { if (draggingHue) updateHue(e.clientX); });
       hueBar.addEventListener('pointerup', () => { draggingHue = false; });
     });
@@ -1782,28 +1725,23 @@
   // ================= 홈 화면 렌더링 =================
   function renderHome() {
     const activeProfile = profiles.find(p => p.id === currentProfileId);
-    const profileBadge = document.getElementById('current-profile-badge');
-    const homeHeaderTitle = document.getElementById('home-header-title');
-    const roomBanner = document.getElementById('shared-room-banner');
-    const roomBannerText = document.getElementById('shared-room-banner-text');
+    $('space-switch-btn').textContent = (activeShareRoom ? activeShareRoom.roomTitle : (activeProfile?.name || '내 공간')) + ' ▾';
 
+    const roomBanner = $('shared-room-banner');
     if (activeShareRoom) {
-      homeHeaderTitle.textContent = activeShareRoom.roomTitle || '공유방';
-      if (profileBadge) profileBadge.textContent = `공유방 ▾`;
       roomBanner.classList.remove('hidden');
-      roomBannerText.textContent = `방: ${activeShareRoom.roomTitle} · ID: ${activeShareRoom.roomId}`;
+      $('shared-room-banner-text').textContent = activeShareRoom.roomTitle;
+      $('share-send-btn').classList.toggle('hidden', !navigator.share);
     } else {
-      homeHeaderTitle.textContent = '내 포스트잇';
-      if (profileBadge && activeProfile) profileBadge.textContent = `${activeProfile.name} ▾`;
       roomBanner.classList.add('hidden');
     }
 
-    const grid = document.getElementById('home-grid');
-    const backBtn = document.getElementById('home-back-btn');
-    const titleArea = document.getElementById('home-title-area');
-    const folderTitleInput = document.getElementById('folder-title-input');
-    const folderLinkBtn = document.getElementById('folder-link-header-btn');
-    document.getElementById('trash-count-badge').textContent = trashedNotes.length;
+    const grid = $('home-grid');
+    const backBtn = $('home-back-btn');
+    const titleArea = $('home-title-area');
+    const folderTitleInput = $('folder-title-input');
+    const folderLinkBtn = $('folder-link-header-btn');
+    $('trash-count-badge').textContent = trashedNotes.length;
 
     grid.className = `flex-1 overflow-y-auto px-4 pb-28 grid gap-4 content-start no-scrollbar ${
       gridCols === 2 ? 'grid-cols-2' : gridCols === 3 ? 'grid-cols-3' : 'grid-cols-1'
@@ -1819,7 +1757,7 @@
       folderLinkBtn.classList.remove('hidden');
       titleArea.classList.add('hidden');
       folderTitleInput.classList.remove('hidden');
-      folderTitleInput.value = parent.folderName || parent.title || '';
+      folderTitleInput.value = parent?.folderName || parent?.title || '';
     } else {
       backBtn.classList.add('hidden');
       folderLinkBtn.classList.add('hidden');
@@ -1845,25 +1783,25 @@
         </button>
       `;
 
+      const previewHTML = previewBlocks.map(b => `
+        <div class="flex items-center gap-1.5 text-[11px]" style="color:${theme.subColor};">
+          ${b.isPlainMemo ? '' : `
+            <span style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
+              class="w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] shrink-0">${b.done ? '✓' : ''}</span>
+          `}
+          <span class="truncate ${!b.isPlainMemo && b.done ? 'line-through opacity-50' : ''}">${esc(b.title) || '항목'}</span>
+        </div>
+      `).join('');
+
       if (isStackedGroup) {
         const displayGroupTitle = note.folderName || note.title || '묶음 노트';
-        const backSheets = children.slice(0, 3);
-
-        const backSheetsHTML = backSheets.map((child, i) => {
-          const offsetX = (i + 1) * 4;
-          const offsetY = -(i + 1) * 4;
-          const rot = (i + 1) * 2.2;
-          const zIdx = 5 - i;
-          return `
-            <div style="background-color:${child.bgColor}; transform: translate(${offsetX}px, ${offsetY}px) rotate(${rot}deg); z-index:${zIdx};"
-              class="stacked-back-sheet stacked-back-${i + 1}">
-            </div>
-          `;
-        }).join('');
+        const backSheetsHTML = children.slice(0, 3).map((child, i) => `
+          <div style="background-color:${child.bgColor}; transform: translate(${(i + 1) * 4}px, ${-(i + 1) * 4}px) rotate(${(i + 1) * 2.2}deg); z-index:${5 - i};"
+            class="stacked-back-sheet stacked-back-${i + 1}"></div>
+        `).join('');
 
         return `
-          <div
-            data-home-note-id="${note.id}"
+          <div data-home-note-id="${note.id}"
             onpointerdown="startHomeCardDragPointer(event, '${note.id}')"
             onclick="handleStackedGroupClick(this, '${note.id}')"
             class="stacked-note-wrap">
@@ -1871,27 +1809,10 @@
             <div style="background-color: ${note.bgColor}; --line-color:${theme.lineColor}; --dot-color:${theme.dotColor}; border-color:${theme.borderColor};"
               class="stacked-front-sheet rounded-2xl p-3.5 pb-6 border shadow-sm paper-${note.paper}">
               <div class="flex items-center justify-between gap-1 mb-1.5">
-                <div style="color:${theme.titleColor};" class="font-bold ${gridCols === 3 ? 'text-xs' : 'text-sm'} truncate">
-                  ${displayGroupTitle}
-                </div>
-                <span style="background:${theme.chipBg}; color:${theme.titleColor};"
-                  class="text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0">
-                  +${children.length}
-                </span>
+                <div style="color:${theme.titleColor};" class="font-bold ${gridCols === 3 ? 'text-xs' : 'text-sm'} truncate">${esc(displayGroupTitle)}</div>
+                <span style="background:${theme.chipBg}; color:${theme.titleColor};" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0">+${children.length}</span>
               </div>
-              <div class="space-y-1.5">
-                ${previewBlocks.map(b => `
-                  <div class="flex items-center gap-1.5 text-[11px]" style="color:${theme.subColor};">
-                    ${b.isPlainMemo ? '' : `
-                      <span style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
-                        class="w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] shrink-0">
-                        ${b.done ? '✓' : ''}
-                      </span>
-                    `}
-                    <span class="truncate ${!b.isPlainMemo && b.done ? 'line-through opacity-50' : ''}">${b.title || '항목'}</span>
-                  </div>
-                `).join('')}
-              </div>
+              <div class="space-y-1.5">${previewHTML}</div>
               ${cornerMoreBtn}
             </div>
           </div>
@@ -1899,28 +1820,13 @@
       }
 
       return `
-        <div
-          data-home-note-id="${note.id}"
+        <div data-home-note-id="${note.id}"
           onpointerdown="startHomeCardDragPointer(event, '${note.id}')"
           onclick="handleCardClick('${note.id}')"
           style="background-color: ${note.bgColor}; --line-color:${theme.lineColor}; --dot-color:${theme.dotColor}; border-color:${theme.borderColor};"
           class="home-note-card relative rounded-2xl p-3.5 pb-6 border shadow-sm cursor-pointer transition active:scale-98 paper-${note.paper}">
-          <div style="color:${theme.titleColor};" class="font-bold ${gridCols === 3 ? 'text-xs' : 'text-sm'} truncate mb-1.5">
-            ${note.title || '제목 없음'}
-          </div>
-          <div class="space-y-1.5">
-            ${previewBlocks.map(b => `
-              <div class="flex items-center gap-1.5 text-[11px]" style="color:${theme.subColor};">
-                ${b.isPlainMemo ? '' : `
-                  <span style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
-                    class="w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] shrink-0">
-                    ${b.done ? '✓' : ''}
-                  </span>
-                `}
-                <span class="truncate ${!b.isPlainMemo && b.done ? 'line-through opacity-50' : ''}">${b.title || '항목'}</span>
-              </div>
-            `).join('')}
-          </div>
+          <div style="color:${theme.titleColor};" class="font-bold ${gridCols === 3 ? 'text-xs' : 'text-sm'} truncate mb-1.5">${esc(note.title) || '제목 없음'}</div>
+          <div class="space-y-1.5">${previewHTML}</div>
           ${cornerMoreBtn}
         </div>
       `;
@@ -1928,10 +1834,7 @@
   }
 
   function handleStackedGroupClick(wrapEl, noteId) {
-    if (isHomeCardDragging) {
-      isHomeCardDragging = false;
-      return;
-    }
+    if (isHomeCardDragging) { isHomeCardDragging = false; return; }
     if (isSpreadingGroup) return;
     isSpreadingGroup = true;
     wrapEl.classList.add('is-spreading');
@@ -1971,9 +1874,7 @@
       cardEl.classList.add('home-card-dragging');
       try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
       if (navigator.vibrate) navigator.vibrate(25);
-
-      const gridEl = document.getElementById('home-grid');
-      startAutoScrollLoop(gridEl, null);
+      startAutoScrollLoop($('home-grid'), null);
     }, 350);
   }
 
@@ -1981,8 +1882,7 @@
     latestPointerY = e.clientY;
 
     if (homeDragInfo.timer && !homeDragInfo.active) {
-      const dist = Math.hypot(e.clientX - homeDragInfo.startX, e.clientY - homeDragInfo.startY);
-      if (dist > 14) {
+      if (Math.hypot(e.clientX - homeDragInfo.startX, e.clientY - homeDragInfo.startY) > 14) {
         clearTimeout(homeDragInfo.timer);
         homeDragInfo.timer = null;
       }
@@ -1991,7 +1891,7 @@
     if (!homeDragInfo.active || !homeDragInfo.el) return;
     e.preventDefault();
 
-    const grid = document.getElementById('home-grid');
+    const grid = $('home-grid');
     const items = Array.from(grid.children);
     const draggingEl = homeDragInfo.el;
     const x = e.clientX;
@@ -2003,9 +1903,7 @@
     for (const item of items) {
       if (item === draggingEl) continue;
       const rect = item.getBoundingClientRect();
-      const insideX = x >= rect.left && x <= rect.right;
-      const insideY = y >= rect.top && y <= rect.bottom;
-      if (insideX && insideY) {
+      if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
         const centerZoneX = x >= rect.left + rect.width * 0.25 && x <= rect.right - rect.width * 0.25;
         const centerZoneY = y >= rect.top + rect.height * 0.25 && y <= rect.bottom - rect.height * 0.25;
         const draggingNote = notes.find(n => n.id === homeDragInfo.noteId);
@@ -2014,14 +1912,10 @@
         if (!activeFolderId && centerZoneX && centerZoneY && draggingNote && !draggingHasChildren) {
           item.classList.add('merge-target-highlight');
           homeDragInfo.mergeTargetId = item.getAttribute('data-home-note-id');
+        } else if (items.indexOf(draggingEl) < items.indexOf(item)) {
+          grid.insertBefore(draggingEl, item.nextSibling);
         } else {
-          const dragIdx = items.indexOf(draggingEl);
-          const targetIdx = items.indexOf(item);
-          if (dragIdx < targetIdx) {
-            grid.insertBefore(draggingEl, item.nextSibling);
-          } else {
-            grid.insertBefore(draggingEl, item);
-          }
+          grid.insertBefore(draggingEl, item);
         }
         break;
       }
@@ -2037,7 +1931,7 @@
         if (homeDragInfo.pointerId !== null) homeDragInfo.el.releasePointerCapture(homeDragInfo.pointerId);
       } catch (_) {}
 
-      const grid = document.getElementById('home-grid');
+      const grid = $('home-grid');
       Array.from(grid.children).forEach(el => el.classList.remove('merge-target-highlight'));
 
       if (!activeFolderId && homeDragInfo.mergeTargetId && homeDragInfo.mergeTargetId !== homeDragInfo.noteId) {
@@ -2045,9 +1939,7 @@
         const targetNote = notes.find(n => n.id === homeDragInfo.mergeTargetId);
         if (draggedNote && targetNote) {
           draggedNote.parentId = targetNote.id;
-          if (!targetNote.folderName) {
-            targetNote.folderName = targetNote.title || '새 묶음';
-          }
+          if (!targetNote.folderName) targetNote.folderName = targetNote.title || '새 묶음';
           recentTabIds = recentTabIds.filter(id => id !== draggedNote.id);
           saveStateToDB();
           renderHome();
@@ -2062,13 +1954,10 @@
 
             const newRoot = reorderedGroup[0];
             const prevRoot = notes.find(n => n.id === activeFolderId);
-            const savedFolderName = prevRoot?.folderName || prevRoot?.title || '묶음 노트';
             newRoot.parentId = null;
-            newRoot.folderName = savedFolderName;
+            newRoot.folderName = prevRoot?.folderName || prevRoot?.title || '묶음 노트';
 
-            for (let i = 1; i < reorderedGroup.length; i++) {
-              reorderedGroup[i].parentId = newRoot.id;
-            }
+            for (let i = 1; i < reorderedGroup.length; i++) reorderedGroup[i].parentId = newRoot.id;
             activeFolderId = newRoot.id;
             notes = [...reorderedGroup, ...otherNotes];
           } else {
@@ -2092,16 +1981,13 @@
   document.addEventListener('pointercancel', finishHomeCardDrag);
 
   function handleCardClick(noteId) {
-    if (isHomeCardDragging) {
-      isHomeCardDragging = false;
-      return;
-    }
+    if (isHomeCardDragging) { isHomeCardDragging = false; return; }
     openNote(noteId);
   }
 
   function cycleGridCols() {
     gridCols = gridCols === 2 ? 3 : gridCols === 3 ? 1 : 2;
-    document.getElementById('grid-label').textContent = `${gridCols}열`;
+    $('grid-label').textContent = `${gridCols}열`;
     renderHome();
   }
 
@@ -2115,7 +2001,7 @@
     renderHome();
   }
 
-  // ================= 상단 '이전에 연 노트 탭' & '연결된 노트 칩' 꾹 눌러 순서 이동 =================
+  // ================= 상단 탭 & 연결된 노트 칩 꾹 눌러 순서 이동 =================
   function startChipDrag(e, kind, itemId) {
     if (e.target.closest('button[data-close-tab]')) return;
     clearTimeout(chipDragInfo.timer);
@@ -2141,8 +2027,7 @@
     if (!chipDragInfo.itemId || !chipDragInfo.el) return;
 
     if (!chipDragInfo.active) {
-      const dist = Math.hypot(e.clientX - chipDragInfo.startX, e.clientY - chipDragInfo.startY);
-      if (dist > 10) {
+      if (Math.hypot(e.clientX - chipDragInfo.startX, e.clientY - chipDragInfo.startY) > 10) {
         clearTimeout(chipDragInfo.timer);
         chipDragInfo.itemId = null;
         chipDragInfo.el = null;
@@ -2153,7 +2038,6 @@
     e.preventDefault();
     const parentBar = chipDragInfo.el.parentElement;
     const siblings = Array.from(parentBar.children).filter(el => el.hasAttribute('data-chip-id'));
-    const pointerX = e.clientX;
 
     for (const sib of siblings) {
       if (sib === chipDragInfo.el) continue;
@@ -2162,10 +2046,10 @@
       const dragIdx = siblings.indexOf(chipDragInfo.el);
       const targetIdx = siblings.indexOf(sib);
 
-      if (dragIdx < targetIdx && pointerX > midX) {
+      if (dragIdx < targetIdx && e.clientX > midX) {
         parentBar.insertBefore(chipDragInfo.el, sib.nextSibling);
         break;
-      } else if (dragIdx > targetIdx && pointerX < midX) {
+      } else if (dragIdx > targetIdx && e.clientX < midX) {
         parentBar.insertBefore(chipDragInfo.el, sib);
         break;
       }
@@ -2180,8 +2064,7 @@
         if (chipDragInfo.pointerId !== null) chipDragInfo.el.releasePointerCapture(chipDragInfo.pointerId);
       } catch (_) {}
 
-      const parentBar = chipDragInfo.el.parentElement;
-      const orderedIds = Array.from(parentBar.children)
+      const orderedIds = Array.from(chipDragInfo.el.parentElement.children)
         .filter(el => el.hasAttribute('data-chip-id'))
         .map(el => el.getAttribute('data-chip-id'));
 
@@ -2195,14 +2078,10 @@
         const reorderedGroup = orderedIds.map(id => notes.find(n => n.id === id)).filter(Boolean);
 
         const prevRoot = notes.find(n => groupSet.has(n.id) && n.parentId === null);
-        const savedFolderName = prevRoot?.folderName || prevRoot?.title || '묶음 노트';
-
         const newRoot = reorderedGroup[0];
         newRoot.parentId = null;
-        newRoot.folderName = savedFolderName;
-        for (let i = 1; i < reorderedGroup.length; i++) {
-          reorderedGroup[i].parentId = newRoot.id;
-        }
+        newRoot.folderName = prevRoot?.folderName || prevRoot?.title || '묶음 노트';
+        for (let i = 1; i < reorderedGroup.length; i++) reorderedGroup[i].parentId = newRoot.id;
         notes = [...reorderedGroup, ...otherNotes];
         saveStateToDB();
         renderEditor();
@@ -2220,19 +2099,19 @@
 
   // ================= 휴지통 =================
   function openTrashView() {
-    document.getElementById('home-view').classList.add('hidden');
-    document.getElementById('trash-view').classList.remove('hidden');
+    $('home-view').classList.add('hidden');
+    $('trash-view').classList.remove('hidden');
     renderTrashList();
   }
 
   function closeTrashView() {
-    document.getElementById('trash-view').classList.add('hidden');
-    document.getElementById('home-view').classList.remove('hidden');
+    $('trash-view').classList.add('hidden');
+    $('home-view').classList.remove('hidden');
     renderHome();
   }
 
   function renderTrashList() {
-    const listEl = document.getElementById('trash-list');
+    const listEl = $('trash-list');
     if (trashedNotes.length === 0) {
       listEl.innerHTML = `<div class="text-center text-xs text-gray-400 py-20">휴지통이 비어 있습니다.</div>`;
       return;
@@ -2242,16 +2121,12 @@
       return `
         <div style="background-color:${note.bgColor}; border-color:${theme.borderColor};" class="p-4 rounded-2xl border shadow-sm flex justify-between items-center gap-3">
           <div class="min-w-0">
-            <div style="color:${theme.titleColor};" class="text-sm font-bold truncate">${note.title || '제목 없음'}</div>
+            <div style="color:${theme.titleColor};" class="text-sm font-bold truncate">${esc(note.title) || '제목 없음'}</div>
             <div style="color:${theme.subColor};" class="text-[11px] mt-0.5">항목 ${note.blocks.length}개 · 삭제됨</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="restoreNoteFromTrash('${note.id}')" class="px-3 py-1.5 rounded-xl bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-xs font-bold active:scale-95">
-              복원
-            </button>
-            <button onclick="permanentlyDeleteNote('${note.id}')" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold active:scale-95">
-              영구삭제
-            </button>
+            <button onclick="restoreNoteFromTrash('${note.id}')" class="px-3 py-1.5 rounded-xl bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-xs font-bold active:scale-95">복원</button>
+            <button onclick="permanentlyDeleteNote('${note.id}')" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold active:scale-95">영구삭제</button>
           </div>
         </div>
       `;
@@ -2262,9 +2137,7 @@
     const idx = trashedNotes.findIndex(n => n.id === noteId);
     if (idx === -1) return;
     const [restored] = trashedNotes.splice(idx, 1);
-    if (restored.parentId && !notes.some(n => n.id === restored.parentId)) {
-      restored.parentId = null;
-    }
+    if (restored.parentId && !notes.some(n => n.id === restored.parentId)) restored.parentId = null;
     notes.push(restored);
     saveStateToDB();
     renderTrashList();
@@ -2286,30 +2159,25 @@
   function openCardPopover(e, noteId) {
     actionTargetNoteId = noteId;
     const btnRect = e.currentTarget.getBoundingClientRect();
-    const backdrop = document.getElementById('card-popover-backdrop');
-    const pop = document.getElementById('card-mini-popover');
-
-    backdrop.classList.remove('hidden');
+    const pop = $('card-mini-popover');
+    $('card-popover-backdrop').classList.remove('hidden');
 
     const popW = 120;
     let left = btnRect.right - popW;
     if (left < 12) left = 12;
     if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
-
-    const top = btnRect.bottom + 4;
-
     pop.style.left = `${left}px`;
-    pop.style.top = `${top}px`;
+    pop.style.top = `${btnRect.bottom + 4}px`;
   }
 
   function closeCardPopover() {
-    document.getElementById('card-popover-backdrop').classList.add('hidden');
+    $('card-popover-backdrop').classList.add('hidden');
   }
 
   function duplicateTargetNote() {
     const origin = notes.find(n => n.id === actionTargetNoteId);
     if (!origin) return;
-    const copyNote = {
+    notes.push({
       id: 'n' + Date.now(),
       title: `${origin.title || '노트'} (복사본)`,
       parentId: origin.parentId,
@@ -2321,8 +2189,7 @@
         photos: [...(b.photos || [])],
         subChecks: (b.subChecks || []).map((sc, j) => ({ ...sc, id: 'sc' + Date.now() + '_' + j }))
       }))
-    };
-    notes.push(copyNote);
+    });
     saveStateToDB();
     closeCardPopover();
     renderHome();
@@ -2402,17 +2269,17 @@
     const theme = getContrastTheme(note.bgColor, '#FFFFFF');
     closeCardPopover();
 
-    const printArea = document.getElementById('print-area');
+    const printArea = $('print-area');
     printArea.classList.remove('hidden');
     printArea.innerHTML = `
       <div style="background:${note.bgColor}; color:${theme.titleColor}; padding:24px; border-radius:16px; border:1px solid #ddd;">
-        <h1 style="font-size:24px; font-weight:bold; margin-bottom:16px;">${note.title || '포스트잇 노트'}</h1>
+        <h1 style="font-size:24px; font-weight:bold; margin-bottom:16px;">${esc(note.title) || '포스트잇 노트'}</h1>
         ${note.blocks.map(b => `
           <div style="padding:10px 0; border-bottom:1px solid ${theme.borderColor}; font-size:15px;">
             ${b.type === 'plain-text' || b.isPlainMemo
-              ? `<div>${b.memo || b.title || ''}</div>`
-              : `<strong>${b.done ? '[완료]' : '[미완료]'} ${b.title || ''}</strong>
-                 ${b.memo ? `<div style="color:${theme.subColor}; font-size:13px; margin-top:4px;">${b.memo}</div>` : ''}`
+              ? `<div>${esc(b.memo || b.title)}</div>`
+              : `<strong>${b.done ? '[완료]' : '[미완료]'} ${esc(b.title)}</strong>
+                 ${b.memo ? `<div style="color:${theme.subColor}; font-size:13px; margin-top:4px;">${esc(b.memo)}</div>` : ''}`
             }
           </div>
         `).join('')}
@@ -2440,15 +2307,12 @@
       if (recentTabIds.length > 6) recentTabIds.shift();
     }
 
-    document.getElementById('home-view').classList.add('hidden');
-    document.getElementById('editor-view').classList.remove('hidden');
+    $('home-view').classList.add('hidden');
+    $('editor-view').classList.remove('hidden');
     renderEditor();
 
     if (focusTitle) {
-      requestAnimationFrame(() => {
-        const titleEl = document.getElementById('editor-title-input');
-        if (titleEl) titleEl.focus();
-      });
+      requestAnimationFrame(() => $('editor-title-input')?.focus());
     }
   }
 
@@ -2459,11 +2323,8 @@
     const currentRootId = currentNote?.parentId ? currentNote.parentId : currentNote?.id;
 
     if (currentRootId === tabId) {
-      if (recentTabIds.length > 0) {
-        openNote(recentTabIds[recentTabIds.length - 1]);
-      } else {
-        goHome();
-      }
+      if (recentTabIds.length > 0) openNote(recentTabIds[recentTabIds.length - 1]);
+      else goHome();
     } else {
       saveStateToDB();
       renderEditor();
@@ -2473,8 +2334,8 @@
   function goHome() {
     editingSinglePhotoId = null;
     pendingPhotoInsertMode = null;
-    document.getElementById('editor-view').classList.add('hidden');
-    document.getElementById('home-view').classList.remove('hidden');
+    $('editor-view').classList.add('hidden');
+    $('home-view').classList.remove('hidden');
     renderHome();
   }
 
@@ -2484,8 +2345,7 @@
     const checkable = note.blocks.filter(b => b.type !== 'plain-text' && b.type !== 'photo-only' && b.type !== 'single-photo' && !b.isPlainMemo);
     if (checkable.length === 0) return;
 
-    const allChecked = checkable.every(b => b.done);
-    const nextState = !allChecked;
+    const nextState = !checkable.every(b => b.done);
     checkable.forEach(b => {
       b.done = nextState;
       if (b.type === 'split-slim') b.done2 = nextState;
@@ -2501,19 +2361,15 @@
   }
 
   function openEditorDrawer() {
-    const backdrop = document.getElementById('editor-drawer-backdrop');
-    const panel = document.getElementById('editor-drawer-panel');
-    backdrop.classList.remove('hidden');
+    $('editor-drawer-backdrop').classList.remove('hidden');
     renderDrawerControls();
-    requestAnimationFrame(() => panel.classList.add('open'));
+    requestAnimationFrame(() => $('editor-drawer-panel').classList.add('open'));
   }
 
   function closeEditorDrawer(e) {
     if (!e || e.target.id === 'editor-drawer-backdrop') {
-      const backdrop = document.getElementById('editor-drawer-backdrop');
-      const panel = document.getElementById('editor-drawer-panel');
-      panel.classList.remove('open');
-      setTimeout(() => backdrop.classList.add('hidden'), 220);
+      $('editor-drawer-panel').classList.remove('open');
+      setTimeout(() => $('editor-drawer-backdrop').classList.add('hidden'), 220);
     }
   }
 
@@ -2538,9 +2394,7 @@
   function setAllBlocksCardBg(bgVal) {
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
-    note.blocks.forEach(b => {
-      if (b.type !== 'single-photo') b.cardBg = bgVal;
-    });
+    note.blocks.forEach(b => { if (b.type !== 'single-photo') b.cardBg = bgVal; });
     saveStateToDB();
     renderDrawerControls();
     renderEditor();
@@ -2568,34 +2422,25 @@
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
 
-    const btnBottom = document.getElementById('drawer-sort-bottom');
-    const btnStay = document.getElementById('drawer-sort-stay');
-    btnBottom.className = completedSortMode === 'bottom'
-      ? 'py-2 rounded-lg text-xs font-bold bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 shadow-sm'
-      : 'py-2 rounded-lg text-xs font-bold text-gray-500';
-    btnStay.className = completedSortMode === 'stay'
-      ? 'py-2 rounded-lg text-xs font-bold bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 shadow-sm'
-      : 'py-2 rounded-lg text-xs font-bold text-gray-500';
+    const activeCls = 'py-2 rounded-lg text-xs font-bold bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 shadow-sm';
+    const idleCls = 'py-2 rounded-lg text-xs font-bold text-gray-500';
+    $('drawer-sort-bottom').className = completedSortMode === 'bottom' ? activeCls : idleCls;
+    $('drawer-sort-stay').className = completedSortMode === 'stay' ? activeCls : idleCls;
 
-    document.getElementById('drawer-bg-colors').innerHTML =
-      renderColorSwatchesHTML(baseBgColors, note.bgColor, 'setCurrentNoteBgColor', 'drawer-bg');
+    $('drawer-bg-colors').innerHTML = renderColorSwatchesHTML(baseBgColors, note.bgColor, 'setCurrentNoteBgColor', 'drawer-bg');
 
-    document.getElementById('drawer-papers').innerHTML = PAPERS.map(p => `
+    $('drawer-papers').innerHTML = PAPERS.map(p => `
       <button onclick="setCurrentNotePaper('${p.id}')"
         class="py-1.5 rounded-lg text-[11px] font-bold border ${
           note.paper === p.id ? 'border-purple-400 bg-[#EDE9FE] text-purple-950' : 'border-gray-200 bg-gray-50 text-gray-700'
-        }">
-        ${p.label}
-      </button>
+        }">${p.label}</button>
     `).join('');
 
     const firstTemplateBlock = note.blocks.find(b => b.type !== 'single-photo');
     const currentCardBg = firstTemplateBlock ? firstTemplateBlock.cardBg : 'rgba(255,255,255,0.95)';
-    document.getElementById('drawer-block-colors').innerHTML =
-      renderColorSwatchesHTML(baseBlockColors, currentCardBg, 'setAllBlocksCardBg', 'drawer-block');
+    $('drawer-block-colors').innerHTML = renderColorSwatchesHTML(baseBlockColors, currentCardBg, 'setAllBlocksCardBg', 'drawer-block');
 
-    const currentLayout = firstTemplateBlock ? firstTemplateBlock.type : 'left-photo';
-    renderPagedLayoutCarousel('drawer', currentLayout, 'applyLayoutToCurrentNote');
+    renderPagedLayoutCarousel('drawer', firstTemplateBlock ? firstTemplateBlock.type : 'left-photo', 'applyLayoutToCurrentNote');
   }
 
   function renderEditor() {
@@ -2603,99 +2448,77 @@
     if (!note) return;
     const noteTheme = getContrastTheme(note.bgColor, '#FFFFFF');
 
-    const insertBanner = document.getElementById('photo-insert-guide-bar');
-    if (pendingPhotoInsertMode) {
-      insertBanner.classList.remove('hidden');
-    } else {
-      insertBanner.classList.add('hidden');
-    }
+    $('photo-insert-guide-bar').classList.toggle('hidden', !pendingPhotoInsertMode);
 
     const checkable = note.blocks.filter(b => b.type !== 'plain-text' && b.type !== 'photo-only' && b.type !== 'single-photo' && !b.isPlainMemo);
     const allChecked = checkable.length > 0 && checkable.every(b => b.done);
-    const allCheckSquare = document.getElementById('all-check-square');
+    const allCheckSquare = $('all-check-square');
     allCheckSquare.style.borderColor = noteTheme.checkBorder;
     allCheckSquare.style.backgroundColor = allChecked ? noteTheme.checkDoneBg : 'transparent';
     allCheckSquare.style.color = noteTheme.checkDoneText;
     allCheckSquare.textContent = allChecked ? '✓' : '';
 
-    document.getElementById('editor-more-btn').style.color = noteTheme.titleColor;
+    $('editor-more-btn').style.color = noteTheme.titleColor;
 
     const activeRootId = note.parentId ? note.parentId : note.id;
-    const tabsBar = document.getElementById('recent-tabs-bar');
     const tabsHTML = recentTabIds.map(id => {
       const tNote = notes.find(n => n.id === id);
       if (!tNote) return '';
-      const isActive = id === activeRootId;
       return `
         <div data-chip-id="${id}"
           onpointerdown="startChipDrag(event, 'tab', '${id}')"
           onclick="openNote('${id}')"
-          class="pl-3 pr-1.5 py-1.5 rounded-t-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
-            isActive ? 'bg-white text-gray-900 shadow-sm' : 'bg-gray-200/70 text-gray-500'
+          class="pl-3 pr-1.5 py-1 rounded-t-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
+            id === activeRootId ? 'bg-white text-gray-900 shadow-sm' : 'bg-gray-200/70 text-gray-500'
           }">
-          <span class="w-2 h-2 rounded-full border border-black/20 shrink-0" style="background:${tNote.bgColor}"></span>
-          <span class="max-w-[85px] truncate">${tNote.title || '제목 없음'}</span>
+          <span class="max-w-[85px] truncate">${esc(tNote.title) || '제목 없음'}</span>
           <button type="button" data-close-tab="true" onclick="closeRecentTab(event, '${id}')" title="탭 닫기"
-            class="w-4 h-4 rounded-full hover:bg-black/10 text-[10px] text-gray-400 hover:text-gray-700 flex items-center justify-center shrink-0">
-            ✕
-          </button>
+            class="w-4 h-4 rounded-full hover:bg-black/10 text-[10px] text-gray-400 hover:text-gray-700 flex items-center justify-center shrink-0">✕</button>
         </div>
       `;
     }).join('');
 
-    tabsBar.innerHTML = tabsHTML + `
+    $('recent-tabs-bar').innerHTML = tabsHTML + `
       <button onclick="openCreateSheet()" title="새 노트 추가"
-        class="px-2.5 py-1.5 rounded-t-xl text-sm font-bold text-gray-700 bg-gray-200/80 hover:bg-gray-300 shrink-0">
-        +
-      </button>
+        class="px-2.5 py-1 rounded-t-xl text-sm font-bold text-gray-700 bg-gray-200/80 hover:bg-gray-300 shrink-0">+</button>
     `;
 
     const groupRootId = note.parentId ? note.parentId : note.id;
     const rootNote = notes.find(n => n.id === groupRootId);
     const siblings = notes.filter(n => n.parentId === groupRootId);
-    const chipsBar = document.getElementById('linked-chips-bar');
+    const chipsBar = $('linked-chips-bar');
 
-    if (siblings.length > 0) {
+    if (rootNote && siblings.length > 0) {
       chipsBar.classList.remove('hidden');
-      const groupAll = [rootNote, ...siblings];
-      chipsBar.innerHTML = groupAll.map((item, idx) => {
-        const isCurrent = item.id === note.id;
-        return `
-          <button data-chip-id="${item.id}"
-            onpointerdown="startChipDrag(event, 'linked', '${item.id}')"
-            onclick="openNote('${item.id}')"
-            class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${
-              isCurrent ? 'bg-[#EDE9FE] border border-purple-300 text-purple-950' : 'bg-white border border-gray-200 text-gray-600'
-            }">
-            ${idx === 0 ? '메인' : idx + '.'} ${item.title || '제목 없음'}
-          </button>
-        `;
-      }).join('');
+      chipsBar.innerHTML = [rootNote, ...siblings].map(item => `
+        <button data-chip-id="${item.id}"
+          onpointerdown="startChipDrag(event, 'linked', '${item.id}')"
+          onclick="openNote('${item.id}')"
+          class="px-2 py-0 rounded-full text-[10px] leading-5 font-bold whitespace-nowrap transition ${
+            item.id === note.id ? 'bg-[#EDE9FE] border border-purple-300 text-purple-950' : 'bg-white border border-gray-200 text-gray-600'
+          }">${esc(item.title) || '제목 없음'}</button>
+      `).join('');
     } else {
       chipsBar.classList.add('hidden');
     }
 
-    const canvas = document.getElementById('editor-canvas');
+    const canvas = $('editor-canvas');
     canvas.style.backgroundColor = note.bgColor;
     canvas.style.setProperty('--line-color', noteTheme.lineColor);
     canvas.style.setProperty('--dot-color', noteTheme.dotColor);
     canvas.className = `relative flex-1 overflow-y-auto px-4 pt-1 pb-32 no-scrollbar paper-${note.paper} flex flex-col`;
 
-    const topbar = document.getElementById('editor-topbar');
+    const topbar = $('editor-topbar');
     topbar.style.backgroundColor = note.bgColor;
     topbar.style.borderColor = noteTheme.borderColor;
+    $('editor-home-btn').style.color = noteTheme.titleColor;
 
-    const homeBtn = document.getElementById('editor-home-btn');
-    homeBtn.style.color = noteTheme.titleColor;
-
-    const titleInput = document.getElementById('editor-title-input');
+    const titleInput = $('editor-title-input');
     titleInput.value = note.title;
     titleInput.style.color = noteTheme.titleColor;
 
     let displayBlocks = [...note.blocks];
-    if (completedSortMode === 'bottom') {
-      displayBlocks.sort((a, b) => Number(a.done) - Number(b.done));
-    }
+    if (completedSortMode === 'bottom') displayBlocks.sort((a, b) => Number(a.done) - Number(b.done));
 
     const renderInsertSlot = (idx) => {
       if (!pendingPhotoInsertMode) return '';
@@ -2712,15 +2535,12 @@
       html += renderBlockHTML(block, false, note.bgColor);
       html += renderInsertSlot(i + 1);
     });
-    document.getElementById('blocks-container').innerHTML = html;
+    $('blocks-container').innerHTML = html;
 
-    requestAnimationFrame(() => {
-      resizeAllAutoTextareas();
-    });
+    requestAnimationFrame(resizeAllAutoTextareas);
 
     const lastBlock = [...note.blocks].reverse().find(b => b.type !== 'single-photo');
-    const lastType = lastBlock ? lastBlock.type : draftLayout;
-    document.getElementById('quick-add-same-btn').textContent = `리스트 추가 (${getLayoutLabel(lastType)})`;
+    $('quick-add-same-btn').textContent = `리스트 추가 (${getLayoutLabel(lastBlock ? lastBlock.type : draftLayout)})`;
   }
 
   // ================= 체크리스트 & 하위 항목 관리 =================
@@ -2745,10 +2565,7 @@
         renderEditor();
         requestAnimationFrame(() => {
           const inp = document.querySelector(`[data-block-id="${blockId}"] [data-role="main-title"]`);
-          if (inp) {
-            inp.focus();
-            inp.setSelectionRange(0, 0);
-          }
+          if (inp) { inp.focus(); inp.setSelectionRange(0, 0); }
         });
       }
     }
@@ -2764,23 +2581,13 @@
     const newSubId = 'sc_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
     const newItem = { id: newSubId, text: '', done: false, isPlainMemo: inheritPlainMemo };
 
-    if (afterSubId) {
-      const idx = block.subChecks.findIndex(s => s.id === afterSubId);
-      if (idx !== -1) {
-        block.subChecks.splice(idx + 1, 0, newItem);
-      } else {
-        block.subChecks.push(newItem);
-      }
-    } else {
-      block.subChecks.push(newItem);
-    }
+    const idx = afterSubId ? block.subChecks.findIndex(s => s.id === afterSubId) : -1;
+    if (idx !== -1) block.subChecks.splice(idx + 1, 0, newItem);
+    else block.subChecks.push(newItem);
 
     saveStateToDB();
     renderEditor();
-    requestAnimationFrame(() => {
-      const inp = document.querySelector(`[data-sub-id="${newSubId}"] textarea`);
-      if (inp) inp.focus();
-    });
+    requestAnimationFrame(() => document.querySelector(`[data-sub-id="${newSubId}"] textarea`)?.focus());
   }
 
   function handleSubCheckKeyDown(e, blockId, subId) {
@@ -2812,10 +2619,7 @@
         renderEditor();
         requestAnimationFrame(() => {
           const sameInp = document.querySelector(`[data-sub-id="${subId}"] textarea`);
-          if (sameInp) {
-            sameInp.focus();
-            sameInp.setSelectionRange(0, 0);
-          }
+          if (sameInp) { sameInp.focus(); sameInp.setSelectionRange(0, 0); }
         });
         return;
       }
@@ -2831,13 +2635,10 @@
             const prevInp = document.querySelector(`[data-sub-id="${prevSubId}"] textarea`);
             if (prevInp) {
               prevInp.focus();
-              const len = prevInp.value.length;
-              prevInp.setSelectionRange(len, len);
+              prevInp.setSelectionRange(prevInp.value.length, prevInp.value.length);
             }
           } else {
-            const blockEl = document.querySelector(`[data-block-id="${blockId}"]`);
-            const fallbackInput = blockEl?.querySelector('[data-role="main-title"]');
-            if (fallbackInput) fallbackInput.focus();
+            document.querySelector(`[data-block-id="${blockId}"] [data-role="main-title"]`)?.focus();
           }
         });
       }
@@ -2847,8 +2648,7 @@
   function toggleSubCheck(blockId, subId) {
     markActiveBlock(blockId);
     const note = notes.find(n => n.id === currentNoteId);
-    const block = note?.blocks.find(b => b.id === blockId);
-    const sub = block?.subChecks?.find(s => s.id === subId);
+    const sub = note?.blocks.find(b => b.id === blockId)?.subChecks?.find(s => s.id === subId);
     if (sub) {
       sub.done = !sub.done;
       saveStateToDB();
@@ -2859,8 +2659,7 @@
   function updateSubCheckText(blockId, subId, val) {
     markActiveBlock(blockId);
     const note = notes.find(n => n.id === currentNoteId);
-    const block = note?.blocks.find(b => b.id === blockId);
-    const sub = block?.subChecks?.find(s => s.id === subId);
+    const sub = note?.blocks.find(b => b.id === blockId)?.subChecks?.find(s => s.id === subId);
     if (sub) {
       sub.text = val;
       saveStateToDB();
@@ -2888,15 +2687,13 @@
             ${sc.isPlainMemo ? '' : `
               <button type="button" onclick="${isPreview ? '' : `toggleSubCheck('${b.id}', '${sc.id}')`}"
                 style="border-color:${theme.checkBorder}; background:${sc.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
-                class="w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] shrink-0 mt-1">
-                ${sc.done ? '✓' : ''}
-              </button>
+                class="w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] shrink-0 mt-1">${sc.done ? '✓' : ''}</button>
             `}
             <textarea rows="1" data-min-h="22" placeholder="${sc.isPlainMemo ? '메모를 입력하세요.' : '리스트를 입력하세요.'}"
               oninput="updateSubCheckText('${b.id}', '${sc.id}', this.value); autoResizeTextarea(this, 22)"
               onkeydown="${isPreview ? '' : `handleSubCheckKeyDown(event, '${b.id}', '${sc.id}')`}"
               style="color:${!sc.isPlainMemo && sc.done ? theme.mutedColor : theme.subColor};"
-              class="auto-wrap-input flex-1 min-w-0 text-xs leading-[22px] ${!sc.isPlainMemo && sc.done ? 'line-through' : ''}">${sc.text || ''}</textarea>
+              class="auto-wrap-input flex-1 min-w-0 text-xs leading-[22px] ${!sc.isPlainMemo && sc.done ? 'line-through' : ''}">${esc(sc.text)}</textarea>
             ${isPreview ? '' : `
               <button type="button" onclick="deleteSubCheck('${b.id}', '${sc.id}')"
                 style="color:${theme.mutedColor};" class="text-[10px] px-1 mt-0.5 hover:text-red-500">✕</button>
@@ -2929,25 +2726,18 @@
     const checkBtn = b.isPlainMemo ? '' : `
       <button onclick="${isPreview ? '' : `toggleBlockDone('${b.id}')`}"
         style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
-        class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 mt-1.5">
-        ${b.done ? '✓' : ''}
-      </button>
+        class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 mt-1.5">${b.done ? '✓' : ''}</button>
     `;
 
     const deleteBtn = isPreview ? '' : `
-      <button onclick="deleteBlock('${b.id}')" title="항목 삭제"
-        style="color:${theme.subColor};"
-        class="w-6 h-6 rounded-lg hover:text-red-500 text-xs font-bold flex items-center justify-center shrink-0 mt-1">
-        ✕
-      </button>
+      <button onclick="deleteBlock('${b.id}')" title="항목 삭제" style="color:${theme.subColor};"
+        class="w-6 h-6 rounded-lg hover:text-red-500 text-xs font-bold flex items-center justify-center shrink-0 mt-1">✕</button>
     `;
 
     const addPlusBtn = isPreview ? '' : `
       <button type="button" onclick="addSubChecklist('${b.id}', null, false)" title="체크리스트 추가"
         style="background:${theme.chipBg}; color:${theme.subColor};"
-        class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 active:scale-95">
-        +
-      </button>
+        class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 active:scale-95">+</button>
     `;
 
     const stretchPhotoThumb = (photos) => {
@@ -2965,10 +2755,44 @@
       `;
     };
 
+    const photoStrip = (sizeCls, photos) => photos.length === 0 ? `
+      <button onclick="${isPreview ? '' : `triggerPhotoUpload('${b.id}')`}"
+        style="border-color:${theme.borderColor}; color:${theme.subColor}; background:${theme.chipBg};"
+        class="${sizeCls} rounded-xl border border-dashed flex flex-col items-center justify-center text-[11px] shrink-0">+ 사진</button>
+    ` : photos.map((src, idx) => `
+      <div class="relative ${sizeCls} shrink-0 cursor-pointer overflow-hidden rounded-xl border border-black/10 flex items-center justify-center" onclick="${isPreview ? '' : `openLightbox('${b.id}', ${idx})`}">
+        <img src="${src}" onerror="this.style.display='none'" class="w-full h-full object-cover object-center" />
+        ${idx === photos.length - 1 && !isPreview ? `
+          <button onclick="event.stopPropagation(); triggerPhotoUpload('${b.id}')"
+            class="absolute top-1 right-1 w-5 h-5 bg-purple-600 text-white rounded-full text-[11px] flex items-center justify-center shadow">+</button>
+        ` : ''}
+      </div>
+    `).join('');
+
+    const titleArea = (textSizeCls) => `
+      <div class="flex items-start gap-1">
+        <textarea rows="1" data-min-h="32" data-role="main-title" placeholder="${b.isPlainMemo ? '메모를 입력하세요.' : '리스트를 입력하세요.'}"
+          oninput="updateBlockField('${b.id}','title',this.value); autoResizeTextarea(this, 32)"
+          onkeydown="${isPreview ? '' : `handleMainCheckInputKeyDown(event, '${b.id}')`}"
+          style="color:${!b.isPlainMemo && b.done ? theme.mutedColor : theme.titleColor};"
+          class="auto-wrap-input flex-1 min-w-0 ${textSizeCls} leading-8 ${!b.isPlainMemo && b.done ? 'line-through' : ''}">${esc(b.title)}</textarea>
+        ${!showMemoRow ? `<div class="pt-1">${addPlusBtn}</div>` : ''}
+      </div>
+      ${showMemoRow ? `
+        <div class="flex items-start gap-1">
+          <textarea rows="1" data-min-h="28" placeholder="메모를 입력하세요."
+            oninput="updateBlockField('${b.id}','memo',this.value); autoResizeTextarea(this, 28)"
+            style="color:${theme.subColor};"
+            class="auto-wrap-input flex-1 min-w-0 text-xs leading-7">${esc(b.memo)}</textarea>
+          <div class="pt-0.5">${addPlusBtn}</div>
+        </div>
+      ` : ''}
+      ${renderSubChecklistSection(b, isPreview, theme)}
+    `;
+
     const longPressAttr = isPreview ? '' : `onpointerdown="markActiveBlock('${b.id}'); handleCardLongPressDrag(event, '${b.id}')"`;
-    const cardClass = `block-item rounded-2xl px-3 py-2 border transition-transform ${
-      isTransparent ? 'shadow-none' : 'shadow-sm'
-    }`;
+    const cardClass = `block-item rounded-2xl px-3 py-2 border transition-transform ${isTransparent ? 'shadow-none' : 'shadow-sm'}`;
+    const cardStyle = `background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}`;
 
     if (b.type === 'single-photo') {
       const imgW = b.photoWidth || 220;
@@ -2986,15 +2810,9 @@
                 class="w-full h-auto rounded-2xl object-contain object-center shadow-sm cursor-pointer block" />
               ${isEditing ? `
                 <button type="button" onclick="deleteBlock('${b.id}')"
-                  class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center shadow">
-                  ✕
-                </button>
-                <div onpointerdown="startSinglePhotoResize(event, '${b.id}')"
-                  title="드래그하여 사진 크기 조절"
-                  style="touch-action: none;"
-                  class="photo-resize-handle absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center cursor-nwse-resize shadow">
-                  ⤡
-                </div>
+                  class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center shadow">✕</button>
+                <div onpointerdown="startSinglePhotoResize(event, '${b.id}')" title="드래그하여 사진 크기 조절" style="touch-action: none;"
+                  class="photo-resize-handle absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center cursor-nwse-resize shadow">⤡</div>
               ` : ''}
             </div>
           </div>
@@ -3009,68 +2827,41 @@
           ${dragHandle}
           <textarea rows="1" placeholder="메모를 입력하세요."
             oninput="updateBlockField('${b.id}','memo',this.value); autoResizeSheetLine(this)"
-            style="color:${theme.titleColor};"
-            class="direct-sheet-line flex-1">${b.memo || ''}</textarea>
+            style="color:${theme.titleColor};" class="direct-sheet-line flex-1">${esc(b.memo)}</textarea>
           ${deleteBtn}
         </div>
       `;
     }
 
     if (b.type === 'photo-only') {
-      const photos = b.photos || [];
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}" class="${cardClass} flex items-center gap-2">
+        <div data-block-id="${b.id}" ${longPressAttr} style="${cardStyle}" class="${cardClass} flex items-center gap-2">
           ${dragHandle}
-          <div class="flex-1 flex gap-2.5 overflow-x-auto no-scrollbar py-1">
-            ${photos.length === 0 ? `
-              <button onclick="${isPreview ? '' : `triggerPhotoUpload('${b.id}')`}"
-                style="border-color:${theme.borderColor}; color:${theme.subColor}; background:${theme.chipBg};"
-                class="w-24 h-24 rounded-xl border border-dashed flex flex-col items-center justify-center text-[11px] shrink-0">
-                + 사진
-              </button>
-            ` : photos.map((src, idx) => `
-              <div class="relative w-24 h-24 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-black/10 flex items-center justify-center" onclick="${isPreview ? '' : `openLightbox('${b.id}', ${idx})`}">
-                <img src="${src}" onerror="this.style.display='none'" class="w-full h-full object-cover object-center" />
-                ${idx === photos.length - 1 && !isPreview ? `
-                  <button onclick="event.stopPropagation(); triggerPhotoUpload('${b.id}')"
-                    class="absolute top-1 right-1 w-5 h-5 bg-purple-600 text-white rounded-full text-[11px] flex items-center justify-center shadow">+</button>
-                ` : ''}
-              </div>
-            `).join('')}
-          </div>
+          <div class="flex-1 flex gap-2.5 overflow-x-auto no-scrollbar py-1">${photoStrip('w-24 h-24', b.photos || [])}</div>
           ${deleteBtn}
         </div>
       `;
     }
 
     if (b.type === 'split-slim') {
+      const half = (done, toggleFn, field, text) => `
+        <div class="flex-1 min-w-0 flex items-start gap-1.5">
+          <button onclick="${isPreview ? '' : `${toggleFn}('${b.id}')`}"
+            style="border-color:${theme.checkBorder}; background:${done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
+            class="w-4 h-4 rounded border-2 flex items-center justify-center text-[10px] shrink-0 mt-1.5">${done ? '✓' : ''}</button>
+          <textarea rows="1" data-min-h="28" placeholder="리스트를 입력하세요."
+            oninput="updateBlockField('${b.id}','${field}',this.value); autoResizeTextarea(this, 28)"
+            style="color:${done ? theme.mutedColor : theme.titleColor};"
+            class="auto-wrap-input flex-1 min-w-0 text-xs font-semibold leading-7 ${done ? 'line-through' : ''}">${esc(text)}</textarea>
+        </div>
+      `;
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}"
+        <div data-block-id="${b.id}" ${longPressAttr} style="${cardStyle}"
           class="block-item rounded-xl px-2.5 py-2 border ${isTransparent ? 'shadow-none' : 'shadow-sm'} flex items-start gap-1.5 transition-transform">
           <div class="pt-1 shrink-0">${dragHandle}</div>
-          <div class="flex-1 min-w-0 flex items-start gap-1.5">
-            <button onclick="${isPreview ? '' : `toggleBlockDone('${b.id}')`}"
-              style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
-              class="w-4 h-4 rounded border-2 flex items-center justify-center text-[10px] shrink-0 mt-1.5">
-              ${b.done ? '✓' : ''}
-            </button>
-            <textarea rows="1" data-min-h="28" placeholder="리스트를 입력하세요."
-              oninput="updateBlockField('${b.id}','title',this.value); autoResizeTextarea(this, 28)"
-              style="color:${b.done ? theme.mutedColor : theme.titleColor};"
-              class="auto-wrap-input flex-1 min-w-0 text-xs font-semibold leading-7 ${b.done ? 'line-through' : ''}">${b.title || ''}</textarea>
-          </div>
+          ${half(b.done, 'toggleBlockDone', 'title', b.title)}
           <div style="background:${theme.borderColor};" class="w-[1px] self-stretch shrink-0 mx-0.5"></div>
-          <div class="flex-1 min-w-0 flex items-start gap-1.5">
-            <button onclick="${isPreview ? '' : `toggleBlockSecondDone('${b.id}')`}"
-              style="border-color:${theme.checkBorder}; background:${b.done2 ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
-              class="w-4 h-4 rounded border-2 flex items-center justify-center text-[10px] shrink-0 mt-1.5">
-              ${b.done2 ? '✓' : ''}
-            </button>
-            <textarea rows="1" data-min-h="28" placeholder="리스트를 입력하세요."
-              oninput="updateBlockField('${b.id}','title2',this.value); autoResizeTextarea(this, 28)"
-              style="color:${b.done2 ? theme.mutedColor : theme.titleColor};"
-              class="auto-wrap-input flex-1 min-w-0 text-xs font-semibold leading-7 ${b.done2 ? 'line-through' : ''}">${b.title2 || ''}</textarea>
-          </div>
+          ${half(b.done2, 'toggleBlockSecondDone', 'title2', b.title2)}
           ${deleteBtn}
         </div>
       `;
@@ -3078,36 +2869,12 @@
 
     if (b.type === 'left-photo') {
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}" class="${cardClass}">
+        <div data-block-id="${b.id}" ${longPressAttr} style="${cardStyle}" class="${cardClass}">
           <div class="flex items-stretch gap-2">
-            <div class="flex items-start gap-1.5 pt-0.5 shrink-0">
-              ${dragHandle}
-              ${checkBtn}
-            </div>
+            <div class="flex items-start gap-1.5 pt-0.5 shrink-0">${dragHandle}${checkBtn}</div>
             ${stretchPhotoThumb(b.photos)}
-            <div class="flex-1 min-w-0 flex flex-col justify-center">
-              <div class="flex items-start gap-1">
-                <textarea rows="1" data-min-h="32" data-role="main-title" placeholder="${b.isPlainMemo ? '메모를 입력하세요.' : '리스트를 입력하세요.'}"
-                  oninput="updateBlockField('${b.id}','title',this.value); autoResizeTextarea(this, 32)"
-                  onkeydown="${isPreview ? '' : `handleMainCheckInputKeyDown(event, '${b.id}')`}"
-                  style="color:${!b.isPlainMemo && b.done ? theme.mutedColor : theme.titleColor};"
-                  class="auto-wrap-input flex-1 text-sm font-bold leading-8 ${!b.isPlainMemo && b.done ? 'line-through' : ''}">${b.title || ''}</textarea>
-                ${!showMemoRow ? `<div class="pt-1">${addPlusBtn}</div>` : ''}
-              </div>
-              ${showMemoRow ? `
-                <div class="flex items-start gap-1">
-                  <textarea rows="1" data-min-h="28" placeholder="메모를 입력하세요."
-                    oninput="updateBlockField('${b.id}','memo',this.value); autoResizeTextarea(this, 28)"
-                    style="color:${theme.subColor};"
-                    class="auto-wrap-input flex-1 min-w-0 text-xs leading-7">${b.memo || ''}</textarea>
-                  <div class="pt-0.5">${addPlusBtn}</div>
-                </div>
-              ` : ''}
-              ${renderSubChecklistSection(b, isPreview, theme)}
-            </div>
-            <div class="flex items-start shrink-0">
-              ${deleteBtn}
-            </div>
+            <div class="flex-1 min-w-0 flex flex-col justify-center">${titleArea('text-sm font-bold')}</div>
+            <div class="flex items-start shrink-0">${deleteBtn}</div>
           </div>
         </div>
       `;
@@ -3115,94 +2882,34 @@
 
     if (b.type === 'right-photo') {
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}" class="${cardClass}">
+        <div data-block-id="${b.id}" ${longPressAttr} style="${cardStyle}" class="${cardClass}">
           <div class="flex items-stretch gap-2">
-            <div class="flex items-start gap-1.5 pt-0.5 shrink-0">
-              ${dragHandle}
-              ${checkBtn}
-            </div>
-            <div class="flex-1 min-w-0 flex flex-col justify-center">
-              <div class="flex items-start gap-1">
-                <textarea rows="1" data-min-h="32" data-role="main-title" placeholder="${b.isPlainMemo ? '메모를 입력하세요.' : '리스트를 입력하세요.'}"
-                  oninput="updateBlockField('${b.id}','title',this.value); autoResizeTextarea(this, 32)"
-                  onkeydown="${isPreview ? '' : `handleMainCheckInputKeyDown(event, '${b.id}')`}"
-                  style="color:${!b.isPlainMemo && b.done ? theme.mutedColor : theme.titleColor};"
-                  class="auto-wrap-input flex-1 text-sm font-bold leading-8 ${!b.isPlainMemo && b.done ? 'line-through' : ''}">${b.title || ''}</textarea>
-                ${!showMemoRow ? `<div class="pt-1">${addPlusBtn}</div>` : ''}
-              </div>
-              ${showMemoRow ? `
-                <div class="flex items-start gap-1">
-                  <textarea rows="1" data-min-h="28" placeholder="메모를 입력하세요."
-                    oninput="updateBlockField('${b.id}','memo',this.value); autoResizeTextarea(this, 28)"
-                    style="color:${theme.subColor};"
-                    class="auto-wrap-input flex-1 min-w-0 text-xs leading-7">${b.memo || ''}</textarea>
-                  <div class="pt-0.5">${addPlusBtn}</div>
-                </div>
-              ` : ''}
-              ${renderSubChecklistSection(b, isPreview, theme)}
-            </div>
+            <div class="flex items-start gap-1.5 pt-0.5 shrink-0">${dragHandle}${checkBtn}</div>
+            <div class="flex-1 min-w-0 flex flex-col justify-center">${titleArea('text-sm font-bold')}</div>
             ${stretchPhotoThumb(b.photos)}
-            <div class="flex items-start shrink-0">
-              ${deleteBtn}
-            </div>
+            <div class="flex items-start shrink-0">${deleteBtn}</div>
           </div>
         </div>
       `;
     }
 
     if (b.type === 'top-photo') {
-      const photos = b.photos || [];
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}" class="${cardClass}">
+        <div data-block-id="${b.id}" ${longPressAttr} style="${cardStyle}" class="${cardClass}">
           <div class="flex items-start gap-2 mb-1.5">
             ${dragHandle}
             ${checkBtn}
-            <div class="flex-1 min-w-0">
-              <div class="flex items-start gap-1">
-                <textarea rows="1" data-min-h="32" data-role="main-title" placeholder="${b.isPlainMemo ? '메모를 입력하세요.' : '리스트를 입력하세요.'}"
-                  oninput="updateBlockField('${b.id}','title',this.value); autoResizeTextarea(this, 32)"
-                  onkeydown="${isPreview ? '' : `handleMainCheckInputKeyDown(event, '${b.id}')`}"
-                  style="color:${!b.isPlainMemo && b.done ? theme.mutedColor : theme.titleColor};"
-                  class="auto-wrap-input flex-1 text-sm font-bold leading-8 ${!b.isPlainMemo && b.done ? 'line-through' : ''}">${b.title || ''}</textarea>
-                ${!showMemoRow ? `<div class="pt-1">${addPlusBtn}</div>` : ''}
-              </div>
-              ${showMemoRow ? `
-                <div class="flex items-start gap-1">
-                  <textarea rows="1" data-min-h="28" placeholder="메모를 입력하세요."
-                    oninput="updateBlockField('${b.id}','memo',this.value); autoResizeTextarea(this, 28)"
-                    style="color:${theme.subColor};"
-                    class="auto-wrap-input flex-1 min-w-0 text-xs leading-7">${b.memo || ''}</textarea>
-                  <div class="pt-0.5">${addPlusBtn}</div>
-                </div>
-              ` : ''}
-              ${renderSubChecklistSection(b, isPreview, theme)}
-            </div>
+            <div class="flex-1 min-w-0">${titleArea('text-sm font-bold')}</div>
             ${deleteBtn}
           </div>
-          <div class="flex gap-2.5 overflow-x-auto no-scrollbar pt-1 pl-6">
-            ${photos.length === 0 ? `
-              <button onclick="${isPreview ? '' : `triggerPhotoUpload('${b.id}')`}"
-                style="border-color:${theme.borderColor}; color:${theme.subColor}; background:${theme.chipBg};"
-                class="w-20 h-20 rounded-xl border border-dashed flex flex-col items-center justify-center text-[11px] shrink-0">
-                + 사진
-              </button>
-            ` : photos.map((src, idx) => `
-              <div class="relative w-20 h-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-black/10 flex items-center justify-center" onclick="${isPreview ? '' : `openLightbox('${b.id}', ${idx})`}">
-                <img src="${src}" onerror="this.style.display='none'" class="w-full h-full object-cover object-center" />
-                ${idx === photos.length - 1 && !isPreview ? `
-                  <button onclick="event.stopPropagation(); triggerPhotoUpload('${b.id}')"
-                    class="absolute top-1 right-1 w-5 h-5 bg-purple-600 text-white rounded-full text-[11px] flex items-center justify-center shadow">+</button>
-                ` : ''}
-              </div>
-            `).join('')}
-          </div>
+          <div class="flex gap-2.5 overflow-x-auto no-scrollbar pt-1 pl-6">${photoStrip('w-20 h-20', b.photos || [])}</div>
         </div>
       `;
     }
 
     if (b.type === 'memo') {
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}" class="${cardClass} flex items-start gap-2">
+        <div data-block-id="${b.id}" ${longPressAttr} style="${cardStyle}" class="${cardClass} flex items-start gap-2">
           ${dragHandle}
           ${checkBtn}
           <div class="flex-1 min-w-0">
@@ -3211,14 +2918,13 @@
                 oninput="updateBlockField('${b.id}','title',this.value); autoResizeTextarea(this, 32)"
                 onkeydown="${isPreview ? '' : `handleMainCheckInputKeyDown(event, '${b.id}')`}"
                 style="color:${!b.isPlainMemo && b.done ? theme.mutedColor : theme.titleColor};"
-                class="auto-wrap-input flex-1 min-w-0 text-sm font-bold leading-8 ${!b.isPlainMemo && b.done ? 'line-through' : ''}">${b.title || ''}</textarea>
+                class="auto-wrap-input flex-1 min-w-0 text-sm font-bold leading-8 ${!b.isPlainMemo && b.done ? 'line-through' : ''}">${esc(b.title)}</textarea>
               <div class="pt-1">${addPlusBtn}</div>
             </div>
             ${showMemoRow ? `
               <textarea rows="1" data-min-h="28" placeholder="메모를 입력하세요."
                 oninput="updateBlockField('${b.id}','memo',this.value); autoResizeTextarea(this, 28)"
-                style="color:${theme.subColor};"
-                class="auto-wrap-input w-full text-xs leading-7">${b.memo || ''}</textarea>
+                style="color:${theme.subColor};" class="auto-wrap-input w-full text-xs leading-7">${esc(b.memo)}</textarea>
             ` : ''}
             ${renderSubChecklistSection(b, isPreview, theme)}
           </div>
@@ -3228,22 +2934,20 @@
     }
 
     return `
-      <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}"
+      <div data-block-id="${b.id}" ${longPressAttr} style="${cardStyle}"
         class="block-item rounded-xl px-3 py-1.5 border ${isTransparent ? 'shadow-none' : 'shadow-sm'} transition-transform">
         <div class="flex items-start gap-2">
           <div class="pt-0.5 shrink-0">${dragHandle}</div>
           ${b.isPlainMemo ? '' : `
             <button onclick="${isPreview ? '' : `toggleBlockDone('${b.id}')`}"
               style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
-              class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 mt-1.5">
-              ${b.done ? '✓' : ''}
-            </button>
+              class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 mt-1.5">${b.done ? '✓' : ''}</button>
           `}
           <textarea rows="1" data-min-h="32" data-role="main-title" placeholder="${b.isPlainMemo ? '메모를 입력하세요.' : '리스트를 입력하세요.'}"
             oninput="updateBlockField('${b.id}','title',this.value); autoResizeTextarea(this, 32)"
             onkeydown="${isPreview ? '' : `handleMainCheckInputKeyDown(event, '${b.id}')`}"
             style="color:${!b.isPlainMemo && b.done ? theme.mutedColor : theme.titleColor};"
-            class="auto-wrap-input flex-1 text-xs font-semibold leading-8 ${!b.isPlainMemo && b.done ? 'line-through' : ''}">${b.title || ''}</textarea>
+            class="auto-wrap-input flex-1 text-xs font-semibold leading-8 ${!b.isPlainMemo && b.done ? 'line-through' : ''}">${esc(b.title)}</textarea>
           <div class="pt-1 shrink-0">${addPlusBtn}</div>
           ${deleteBtn}
         </div>
@@ -3254,8 +2958,7 @@
 
   function toggleBlockSecondDone(blockId) {
     markActiveBlock(blockId);
-    const note = notes.find(n => n.id === currentNoteId);
-    const block = note?.blocks.find(b => b.id === blockId);
+    const block = notes.find(n => n.id === currentNoteId)?.blocks.find(b => b.id === blockId);
     if (block) {
       block.done2 = !block.done2;
       saveStateToDB();
@@ -3263,20 +2966,17 @@
     }
   }
 
-  // ================= 에디터 내 블록 드래그 순서 변경 + 자동 스크롤 연동 =================
+  // ================= 블록 드래그 순서 변경 + 자동 스크롤 =================
   function startImmediateDrag(e, blockId) {
     e.stopPropagation();
     markActiveBlock(blockId);
     const cardEl = e.currentTarget.closest('.block-item');
-    if (!cardEl) return;
-    activateDrag(e, blockId, cardEl);
+    if (cardEl) activateDrag(e, blockId, cardEl);
   }
 
   function handleCardLongPressDrag(e, blockId) {
     markActiveBlock(blockId);
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON' || e.target.tagName === 'IMG') {
-      return;
-    }
+    if (['INPUT', 'TEXTAREA', 'BUTTON', 'IMG'].includes(e.target.tagName)) return;
     const cardEl = e.currentTarget;
     dragInfo.startX = e.clientX;
     dragInfo.startY = e.clientY;
@@ -3286,13 +2986,11 @@
     latestPointerY = e.clientY;
 
     clearTimeout(dragInfo.timer);
-    dragInfo.timer = setTimeout(() => {
-      activateDrag(e, blockId, cardEl);
-    }, 300);
+    dragInfo.timer = setTimeout(() => activateDrag(e, blockId, cardEl), 300);
   }
 
   function swapDraggedBlockAtPointer(pointerY) {
-    const container = document.getElementById('blocks-container');
+    const container = $('blocks-container');
     const draggingEl = dragInfo.el;
     if (!container || !draggingEl) return;
 
@@ -3301,7 +2999,6 @@
       if (item === draggingEl) continue;
       const rect = item.getBoundingClientRect();
       const midY = rect.top + rect.height / 2;
-
       const draggingIndex = items.indexOf(draggingEl);
       const targetIndex = items.indexOf(item);
 
@@ -3322,13 +3019,9 @@
     dragInfo.pointerId = e.pointerId;
     latestPointerY = e.clientY;
     cardEl.classList.add('block-dragging');
-    try {
-      cardEl.setPointerCapture(e.pointerId);
-    } catch (_) {}
+    try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
     if (navigator.vibrate) navigator.vibrate(25);
-
-    const canvasEl = document.getElementById('editor-canvas');
-    startAutoScrollLoop(canvasEl, swapDraggedBlockAtPointer);
+    startAutoScrollLoop($('editor-canvas'), swapDraggedBlockAtPointer);
   }
 
   document.addEventListener('pointermove', (e) => {
@@ -3336,8 +3029,7 @@
     if (!dragInfo.blockId || !dragInfo.el) return;
 
     if (!dragInfo.active) {
-      const dist = Math.hypot(e.clientX - dragInfo.startX, e.clientY - dragInfo.startY);
-      if (dist > 14) {
+      if (Math.hypot(e.clientX - dragInfo.startX, e.clientY - dragInfo.startY) > 14) {
         clearTimeout(dragInfo.timer);
         dragInfo.blockId = null;
         dragInfo.el = null;
@@ -3358,21 +3050,13 @@
         if (dragInfo.pointerId !== null) dragInfo.el.releasePointerCapture(dragInfo.pointerId);
       } catch (_) {}
 
-      const container = document.getElementById('blocks-container');
-      const orderedIds = Array.from(container.children)
+      const orderedIds = Array.from($('blocks-container').children)
         .filter(el => el.classList.contains('block-item'))
         .map(el => el.getAttribute('data-block-id'));
       const note = notes.find(n => n.id === currentNoteId);
       if (note && orderedIds.length > 0) {
-        const reordered = [];
-        orderedIds.forEach(id => {
-          const found = note.blocks.find(b => b.id === id);
-          if (found) reordered.push(found);
-        });
-        if (completedSortMode === 'bottom') {
-          completedSortMode = 'stay';
-        }
-        note.blocks = reordered;
+        note.blocks = orderedIds.map(id => note.blocks.find(b => b.id === id)).filter(Boolean);
+        if (completedSortMode === 'bottom') completedSortMode = 'stay';
         saveStateToDB();
         renderEditor();
       }
@@ -3403,7 +3087,7 @@
     saveStateToDB();
     renderEditor();
 
-    const toast = document.getElementById('undo-toast');
+    const toast = $('undo-toast');
     toast.classList.remove('hidden');
     clearTimeout(undoToastTimer);
     undoToastTimer = setTimeout(() => {
@@ -3422,7 +3106,7 @@
       renderEditor();
     }
     lastDeletedBlockInfo = null;
-    document.getElementById('undo-toast').classList.add('hidden');
+    $('undo-toast').classList.add('hidden');
   }
 
   function updateCurrentTitle(val) {
@@ -3435,8 +3119,7 @@
 
   function toggleBlockDone(blockId) {
     markActiveBlock(blockId);
-    const note = notes.find(n => n.id === currentNoteId);
-    const block = note?.blocks.find(b => b.id === blockId);
+    const block = notes.find(n => n.id === currentNoteId)?.blocks.find(b => b.id === blockId);
     if (block) {
       block.done = !block.done;
       saveStateToDB();
@@ -3446,8 +3129,7 @@
 
   function updateBlockField(blockId, field, val) {
     markActiveBlock(blockId);
-    const note = notes.find(n => n.id === currentNoteId);
-    const block = note?.blocks.find(b => b.id === blockId);
+    const block = notes.find(n => n.id === currentNoteId)?.blocks.find(b => b.id === blockId);
     if (block) {
       block[field] = val;
       saveStateToDB();
@@ -3457,21 +3139,17 @@
   // ================= 색 선택 칩 렌더링 =================
   function renderColorSwatchesHTML(colors, selectedVal, onSelectExpr, pickerTarget) {
     const swatches = colors.map(c => {
-      const isTrans = c === 'transparent';
       const isSelected = selectedVal === c;
-      if (isTrans) {
+      if (c === 'transparent') {
         return `
           <button type="button" onclick="${onSelectExpr}('transparent')"
             class="px-2.5 h-8 rounded-full border border-dashed text-[11px] font-bold flex items-center justify-center transition ${
               isSelected ? 'border-purple-400 bg-[#EDE9FE] text-purple-950' : 'border-gray-300 bg-gray-50 text-gray-700'
-            }">
-            투명
-          </button>
+            }">투명</button>
         `;
       }
       return `
-        <button type="button" onclick="${onSelectExpr}('${c}')"
-          style="background-color:${c}"
+        <button type="button" onclick="${onSelectExpr}('${c}')" style="background-color:${c}"
           class="w-8 h-8 rounded-full border-2 ${isSelected ? 'border-purple-400 scale-110 ring-2 ring-[#DDD6FE]' : 'border-gray-200'} transition"></button>
       `;
     }).join('');
@@ -3479,22 +3157,18 @@
     const initHex = selectedVal && selectedVal.startsWith('#') ? selectedVal : '#FFFFFF';
     return swatches + `
       <button type="button" onclick="openCustomColorModal('${pickerTarget}', '${initHex}')" title="커스텀 색상 선택"
-        class="w-8 h-8 rounded-full border-2 border-dashed border-purple-300 bg-[#F5F3FF] text-purple-900 font-bold text-sm flex items-center justify-center active:scale-95">
-        +
-      </button>
+        class="w-8 h-8 rounded-full border-2 border-dashed border-purple-300 bg-[#F5F3FF] text-purple-900 font-bold text-sm flex items-center justify-center active:scale-95">+</button>
     `;
   }
 
   // ================= 새 노트 바텀시트 =================
   function openCreateSheet() {
-    document.getElementById('create-sheet-backdrop').classList.remove('hidden');
+    $('create-sheet-backdrop').classList.remove('hidden');
     renderCreateSheetControls();
   }
 
   function closeCreateSheet(e) {
-    if (!e || e.target.id === 'create-sheet-backdrop') {
-      document.getElementById('create-sheet-backdrop').classList.add('hidden');
-    }
+    if (!e || e.target.id === 'create-sheet-backdrop') $('create-sheet-backdrop').classList.add('hidden');
   }
 
   function setSheetBgColor(c) {
@@ -3514,29 +3188,25 @@
   }
 
   function renderCreateSheetControls() {
-    document.getElementById('sheet-bg-color-picker').innerHTML =
-      renderColorSwatchesHTML(baseBgColors, draftColor, 'setSheetBgColor', 'sheet-bg');
+    $('sheet-bg-color-picker').innerHTML = renderColorSwatchesHTML(baseBgColors, draftColor, 'setSheetBgColor', 'sheet-bg');
+    $('sheet-block-color-picker').innerHTML = renderColorSwatchesHTML(baseBlockColors, draftBlockColor, 'setSheetBlockColor', 'sheet-block');
 
-    document.getElementById('sheet-block-color-picker').innerHTML =
-      renderColorSwatchesHTML(baseBlockColors, draftBlockColor, 'setSheetBlockColor', 'sheet-block');
-
-    document.getElementById('paper-picker').innerHTML = PAPERS.map(p => `
+    $('paper-picker').innerHTML = PAPERS.map(p => `
       <button type="button" onclick="draftPaper='${p.id}'; renderCreateSheetControls()"
-        class="py-2 rounded-xl text-xs font-bold border ${draftPaper === p.id ? 'border-purple-400 bg-[#EDE9FE] text-purple-950' : 'border-gray-200 bg-gray-50 text-gray-700'}">
-        ${p.label}
-      </button>
+        class="py-2 rounded-xl text-xs font-bold border ${draftPaper === p.id ? 'border-purple-400 bg-[#EDE9FE] text-purple-950' : 'border-gray-200 bg-gray-50 text-gray-700'}">${p.label}</button>
     `).join('');
 
     renderPagedLayoutCarousel('sheet', draftLayout, 'selectSheetLayout');
 
     const previewTheme = getContrastTheme(draftColor, '#FFFFFF');
-    const previewBox = document.getElementById('preview-box');
+    const previewBox = $('preview-box');
     previewBox.style.backgroundColor = draftColor;
     previewBox.style.setProperty('--line-color', previewTheme.lineColor);
     previewBox.style.setProperty('--dot-color', previewTheme.dotColor);
     previewBox.className = `px-4 py-3 rounded-2xl border border-black/10 shadow-inner transition-all paper-${draftPaper}`;
 
-    const sampleBlock = {
+    const previewRender = $('preview-block-render');
+    previewRender.innerHTML = renderBlockHTML({
       id: 'preview',
       type: draftLayout,
       done: false,
@@ -3548,9 +3218,14 @@
       cardBg: draftBlockColor,
       photos: [],
       subChecks: []
-    };
-    document.getElementById('preview-block-render').innerHTML = renderBlockHTML(sampleBlock, true, draftColor);
-    requestAnimationFrame(() => resizeAllAutoTextareas());
+    }, true, draftColor);
+    // 미리보기는 읽기 전용: 입력/포커스 차단
+    previewRender.querySelectorAll('textarea, input').forEach(el => {
+      el.readOnly = true;
+      el.tabIndex = -1;
+    });
+    previewRender.querySelectorAll('button').forEach(el => { el.tabIndex = -1; });
+    requestAnimationFrame(resizeAllAutoTextareas);
   }
 
   function confirmCreateNote() {
@@ -3562,21 +3237,19 @@
       parentId: activeFolderId || null,
       bgColor: draftColor,
       paper: draftPaper,
-      blocks: [
-        {
-          id: firstBlockId,
-          type: draftLayout,
-          done: false,
-          done2: false,
-          isPlainMemo: false,
-          title: '',
-          title2: '',
-          memo: '',
-          cardBg: draftLayout === 'plain-text' ? 'transparent' : draftBlockColor,
-          photos: [],
-          subChecks: []
-        }
-      ]
+      blocks: [{
+        id: firstBlockId,
+        type: draftLayout,
+        done: false,
+        done2: false,
+        isPlainMemo: false,
+        title: '',
+        title2: '',
+        memo: '',
+        cardBg: draftLayout === 'plain-text' ? 'transparent' : draftBlockColor,
+        photos: [],
+        subChecks: []
+      }]
     });
     activeEditingBlockId = firstBlockId;
     saveStateToDB();
@@ -3584,23 +3257,18 @@
     openNote(newId, true);
   }
 
-  // ================= 1번: 현재 사용·편집 중인 리스트 바로 아래에 새 리스트 추가 =================
+  // ================= 현재 사용·편집 중인 리스트 바로 아래에 새 리스트 추가 =================
   function getAnchorBlockForInsert(note) {
     if (!note || !note.blocks.length) return null;
-    if (activeEditingBlockId) {
-      const found = note.blocks.find(b => b.id === activeEditingBlockId);
-      if (found) return found;
-    }
-    return note.blocks[note.blocks.length - 1];
+    return (activeEditingBlockId && note.blocks.find(b => b.id === activeEditingBlockId)) || note.blocks[note.blocks.length - 1];
   }
 
   function addSameAsLastBlock() {
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
     const anchorBlock = getAnchorBlockForInsert(note);
-    const targetType = (anchorBlock && anchorBlock.type !== 'single-photo') ? anchorBlock.type : draftLayout;
-    const targetBg = (anchorBlock && anchorBlock.type !== 'single-photo') ? anchorBlock.cardBg : draftBlockColor;
-    addBlockWithType(targetType, 0, targetBg);
+    const usable = anchorBlock && anchorBlock.type !== 'single-photo';
+    addBlockWithType(usable ? anchorBlock.type : draftLayout, usable ? anchorBlock.cardBg : draftBlockColor);
   }
 
   function openAddBlockModal() {
@@ -3608,20 +3276,17 @@
     const anchorBlock = getAnchorBlockForInsert(note);
     modalNewBlockColor = anchorBlock && anchorBlock.cardBg !== 'transparent' ? anchorBlock.cardBg : 'rgba(255,255,255,0.95)';
 
-    const hintEl = document.getElementById('insert-position-hint');
-    if (hintEl && anchorBlock) {
-      const idx = note.blocks.findIndex(b => b.id === anchorBlock.id);
-      hintEl.textContent = `현재 사용 중인 ${idx + 1}번째 리스트 바로 아래에 추가됩니다.`;
+    const hintEl = $('insert-position-hint');
+    if (anchorBlock) {
+      hintEl.textContent = `현재 사용 중인 ${note.blocks.findIndex(b => b.id === anchorBlock.id) + 1}번째 리스트 바로 아래에 추가됩니다.`;
     }
 
-    document.getElementById('add-block-modal').classList.remove('hidden');
+    $('add-block-modal').classList.remove('hidden');
     renderModalLayouts();
   }
 
   function closeAddBlockModal(e) {
-    if (!e || e.target.id === 'add-block-modal') {
-      document.getElementById('add-block-modal').classList.add('hidden');
-    }
+    if (!e || e.target.id === 'add-block-modal') $('add-block-modal').classList.add('hidden');
   }
 
   function setModalBlockColor(c) {
@@ -3630,18 +3295,16 @@
   }
 
   function renderModalLayouts() {
-    document.getElementById('modal-block-color-picker').innerHTML =
-      renderColorSwatchesHTML(baseBlockColors, modalNewBlockColor, 'setModalBlockColor', 'modal-block');
-
+    $('modal-block-color-picker').innerHTML = renderColorSwatchesHTML(baseBlockColors, modalNewBlockColor, 'setModalBlockColor', 'modal-block');
     renderPagedLayoutCarousel('modal', '', 'addBlockFromModalCarousel');
   }
 
   function addBlockFromModalCarousel(type, pageIdx) {
     carouselPages.modal = pageIdx;
-    addBlockWithType(type, pageIdx, modalNewBlockColor);
+    addBlockWithType(type, modalNewBlockColor);
   }
 
-  function addBlockWithType(type, pageIdx, cardBg = 'rgba(255,255,255,0.95)') {
+  function addBlockWithType(type, cardBg = 'rgba(255,255,255,0.95)') {
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
 
@@ -3660,16 +3323,10 @@
       subChecks: []
     };
 
-    const anchorIdx = activeEditingBlockId
-      ? note.blocks.findIndex(b => b.id === activeEditingBlockId)
-      : -1;
-
+    const anchorIdx = activeEditingBlockId ? note.blocks.findIndex(b => b.id === activeEditingBlockId) : -1;
     if (anchorIdx !== -1) {
-      // 현재 사용·편집 중인 리스트 바로 아래에 삽입
       note.blocks.splice(anchorIdx + 1, 0, newBlock);
-      if (completedSortMode === 'bottom') {
-        completedSortMode = 'stay';
-      }
+      if (completedSortMode === 'bottom') completedSortMode = 'stay';
     } else {
       note.blocks.push(newBlock);
     }
@@ -3683,8 +3340,7 @@
       const createdEl = document.querySelector(`[data-block-id="${newBlockId}"]`);
       if (createdEl) {
         createdEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        const focusTarget = createdEl.querySelector('textarea');
-        if (focusTarget) focusTarget.focus();
+        createdEl.querySelector('textarea')?.focus();
       }
     });
   }
@@ -3704,18 +3360,14 @@
   }
 
   function renderLinkModalList() {
-    const candidates = notes.filter(n => n.id !== linkingRootId);
-
-    document.getElementById('linkable-files-list').innerHTML = candidates.map(c => {
+    $('linkable-files-list').innerHTML = notes.filter(n => n.id !== linkingRootId).map(c => {
       const isLinked = c.parentId === linkingRootId;
       return `
         <div onclick="toggleFileLink('${c.id}')"
-          class="p-3.5 rounded-xl border flex justify-between items-center cursor-pointer ${
-            isLinked ? 'border-purple-400 bg-[#EDE9FE]' : 'border-gray-200'
-          }">
+          class="p-3.5 rounded-xl border flex justify-between items-center cursor-pointer ${isLinked ? 'border-purple-400 bg-[#EDE9FE]' : 'border-gray-200'}">
           <div class="flex items-center gap-2.5">
             <span class="w-3.5 h-3.5 rounded-full border border-black/20" style="background:${c.bgColor}"></span>
-            <span class="text-xs font-bold text-gray-800">${c.title || '제목 없음'}</span>
+            <span class="text-xs font-bold text-gray-800">${esc(c.title) || '제목 없음'}</span>
           </div>
           <span class="w-5 h-5 rounded-md border flex items-center justify-center text-xs ${
             isLinked ? 'bg-purple-600 border-purple-600 text-white' : 'border-gray-300'
@@ -3724,35 +3376,28 @@
       `;
     }).join('');
 
-    document.getElementById('link-file-modal').classList.remove('hidden');
+    $('link-file-modal').classList.remove('hidden');
   }
 
   function toggleFileLink(targetId) {
     const target = notes.find(n => n.id === targetId);
     if (!target || !linkingRootId) return;
     target.parentId = target.parentId === linkingRootId ? null : linkingRootId;
-    if (target.parentId) {
-      recentTabIds = recentTabIds.filter(id => id !== target.id);
-    }
+    if (target.parentId) recentTabIds = recentTabIds.filter(id => id !== target.id);
     saveStateToDB();
     renderLinkModalList();
-    if (!document.getElementById('editor-view').classList.contains('hidden')) {
-      renderEditor();
-    } else {
-      renderHome();
-    }
+    if (!$('editor-view').classList.contains('hidden')) renderEditor();
+    else renderHome();
   }
 
   function closeLinkModal(e) {
-    if (!e || e.target.id === 'link-file-modal') {
-      document.getElementById('link-file-modal').classList.add('hidden');
-    }
+    if (!e || e.target.id === 'link-file-modal') $('link-file-modal').classList.add('hidden');
   }
 
   // ================= 사진 첨부 및 라이트박스 =================
   function triggerPhotoUpload(blockId) {
     uploadingBlockId = blockId;
-    document.getElementById('hidden-file-input').click();
+    $('hidden-file-input').click();
   }
 
   function compressAndPersistImage(file) {
@@ -3765,19 +3410,13 @@
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
-            if (w > h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
           }
           const canvas = document.createElement('canvas');
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
           resolve(canvas.toDataURL('image/jpeg', 0.85));
         };
         img.onerror = () => resolve(ev.target.result);
@@ -3790,44 +3429,39 @@
   async function handleImageUpload(e) {
     const files = Array.from(e.target.files);
     if (!files.length || !uploadingBlockId) return;
-    const note = notes.find(n => n.id === currentNoteId);
-    const block = note?.blocks.find(b => b.id === uploadingBlockId);
+    const block = notes.find(n => n.id === currentNoteId)?.blocks.find(b => b.id === uploadingBlockId);
     if (!block) return;
 
-    for (const file of files) {
-      const persistedDataUrl = await compressAndPersistImage(file);
-      block.photos.push(persistedDataUrl);
-    }
+    for (const file of files) block.photos.push(await compressAndPersistImage(file));
     activeEditingBlockId = block.id;
     saveStateToDB();
     renderEditor();
     e.target.value = '';
   }
 
+  function getLightboxBlock() {
+    return notes.find(n => n.id === currentNoteId)?.blocks.find(b => b.id === lightboxBlockId);
+  }
+
   function openLightbox(blockId, idx) {
-    const note = notes.find(n => n.id === currentNoteId);
-    const block = note?.blocks.find(b => b.id === blockId);
+    const block = notes.find(n => n.id === currentNoteId)?.blocks.find(b => b.id === blockId);
     if (!block || !block.photos.length) return;
     lightboxBlockId = blockId;
     lightboxIndex = idx;
     lightboxZoom = 1;
     updateLightbox();
-    document.getElementById('lightbox-modal').classList.remove('hidden');
+    $('lightbox-modal').classList.remove('hidden');
   }
 
   function updateLightbox() {
-    const note = notes.find(n => n.id === currentNoteId);
-    const block = note?.blocks.find(b => b.id === lightboxBlockId);
-    if (!block || !block.photos.length) {
-      closeLightbox();
-      return;
-    }
+    const block = getLightboxBlock();
+    if (!block || !block.photos.length) { closeLightbox(); return; }
     if (lightboxIndex >= block.photos.length) lightboxIndex = block.photos.length - 1;
-    const imgEl = document.getElementById('lightbox-img');
+    const imgEl = $('lightbox-img');
     imgEl.src = block.photos[lightboxIndex];
     imgEl.style.transform = `scale(${lightboxZoom})`;
-    document.getElementById('lightbox-zoom-label').textContent = `${Math.round(lightboxZoom * 100)}%`;
-    document.getElementById('lightbox-counter').textContent = `${lightboxIndex + 1} / ${block.photos.length}`;
+    $('lightbox-zoom-label').textContent = `${Math.round(lightboxZoom * 100)}%`;
+    $('lightbox-counter').textContent = `${lightboxIndex + 1} / ${block.photos.length}`;
   }
 
   function changeLightboxZoom(delta) {
@@ -3846,75 +3480,50 @@
   }
 
   function deleteCurrentLightboxPhoto() {
-    const note = notes.find(n => n.id === currentNoteId);
-    const block = note?.blocks.find(b => b.id === lightboxBlockId);
+    const block = getLightboxBlock();
     if (!block || !block.photos.length) return;
     block.photos.splice(lightboxIndex, 1);
     lightboxZoom = 1;
     saveStateToDB();
     renderEditor();
-    if (block.photos.length === 0) {
-      closeLightbox();
-    } else {
-      updateLightbox();
-    }
+    if (block.photos.length === 0) closeLightbox();
+    else updateLightbox();
   }
 
-  function prevLightboxImg() {
-    const note = notes.find(n => n.id === currentNoteId);
-    const block = note?.blocks.find(b => b.id === lightboxBlockId);
+  function stepLightbox(dir) {
+    const block = getLightboxBlock();
     if (!block) return;
-    lightboxIndex = (lightboxIndex - 1 + block.photos.length) % block.photos.length;
+    lightboxIndex = (lightboxIndex + dir + block.photos.length) % block.photos.length;
     lightboxZoom = 1;
     updateLightbox();
   }
-
-  function nextLightboxImg() {
-    const note = notes.find(n => n.id === currentNoteId);
-    const block = note?.blocks.find(b => b.id === lightboxBlockId);
-    if (!block) return;
-    lightboxIndex = (lightboxIndex + 1) % block.photos.length;
-    lightboxZoom = 1;
-    updateLightbox();
-  }
+  const prevLightboxImg = () => stepLightbox(-1);
+  const nextLightboxImg = () => stepLightbox(1);
 
   function closeLightbox() {
     lightboxZoom = 1;
-    document.getElementById('lightbox-modal').classList.add('hidden');
+    $('lightbox-modal').classList.add('hidden');
   }
 
-  // 앱 실행 시 저장된 데이터 및 공유방/개인 공간 복원
+  // ================= 앱 시작: 저장된 데이터 및 공유방/개인 공간 복원 =================
   (async function bootstrapApp() {
     loadProfilesMeta();
     await openAppDB();
 
-    // URL 쿼리(?room=...)로 전달된 고유 방 ID가 있으면 우선 연결
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const queryRoomId = (params.get('room') || '').trim();
-      if (queryRoomId) {
-        const known = savedShareRooms.find(r => r.roomId === queryRoomId);
-        activeShareRoom = known || { roomId: queryRoomId, roomTitle: `공유방 (${queryRoomId.slice(-6)})`, createdAt: Date.now() };
-        saveProfilesMeta();
+    // 초대 링크(?room=...&name=...)로 접속하면 해당 공유방으로 입장
+    const invite = parseInvite(window.location.search);
+    if (invite) {
+      let room = savedShareRooms.find(r => r.roomId === invite.roomId);
+      if (!room) {
+        room = { roomId: invite.roomId, roomTitle: invite.roomTitle || '공유방', createdAt: Date.now() };
+        savedShareRooms.push(room);
       }
-    } catch (_) {}
-
-    const scopeKey = getStorageScopeKey();
-    const saved = await loadStateFromDB(scopeKey);
-    if (saved && Array.isArray(saved.notes)) {
-      notes = saved.notes;
-      trashedNotes = saved.trashedNotes || [];
-      recentTabIds = saved.recentTabIds || [];
-      if (saved.baseBgColors) baseBgColors = saved.baseBgColors;
-      if (saved.baseBlockColors) baseBlockColors = saved.baseBlockColors;
-      if (saved.cpRecentColors) cpRecentColors = saved.cpRecentColors;
-    } else {
-      notes = getInitialGuideNotes();
-      if (activeShareRoom) notes[0].title = activeShareRoom.roomTitle;
-      trashedNotes = [];
-      recentTabIds = [notes[0].id];
-      saveStateToDB();
+      activeShareRoom = room;
+      saveProfilesMeta();
+      try { history.replaceState(null, '', window.location.pathname); } catch (_) {}
     }
+
+    await loadScope();
     activeEditingBlockId = notes[0]?.blocks?.[0]?.id || null;
     renderHome();
   })();
