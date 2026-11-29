@@ -49,7 +49,6 @@
       background-position: 16px 16px;
     }
 
-    /* 홈 화면 카드 겹침 여백 */
     .stacked-note-wrap {
       position: relative;
       padding-top: 14px;
@@ -96,7 +95,7 @@
 
     .mini-popover {
       position: fixed;
-      width: 136px;
+      width: 120px;
       background: #ffffff;
       border: 1px solid rgba(0, 0, 0, 0.12);
       border-radius: 14px;
@@ -285,10 +284,9 @@
         </button>
         <div id="home-title-area" class="flex items-center gap-2 min-w-0">
           <h1 id="home-header-title" class="text-xl font-bold text-gray-900 tracking-tight truncate">내 포스트잇</h1>
-          <button onclick="openSyncHubModal()" id="sync-hub-badge"
-            class="px-2.5 py-1 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-[11px] font-bold shrink-0 active:scale-95 flex items-center gap-1.5">
-            <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
-            <span id="sync-hub-badge-text">동기화 · 백업 ▾</span>
+          <button onclick="openProfileModal()" id="current-profile-badge"
+            class="px-2.5 py-1 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-[11px] font-bold shrink-0 active:scale-95">
+            내 공간 ▾
           </button>
         </div>
         <input id="folder-title-input" type="text" placeholder="묶음 제목 입력..."
@@ -296,11 +294,11 @@
           class="hidden flex-1 min-w-0 text-xl font-bold text-gray-900 bg-white/80 px-2.5 py-1 rounded-xl border border-black/15 outline-none focus:border-purple-400" />
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="folder-share-toggle-btn" onclick="openNoteShareSelector(activeFolderId)" class="hidden px-2.5 py-1.5 bg-white border border-gray-300 rounded-xl text-xs font-bold shadow-sm active:scale-95">
-          파일 공유
-        </button>
         <button id="folder-link-header-btn" onclick="openLinkModalForFolder()" class="hidden px-2.5 py-1.5 bg-white text-black border border-gray-300 rounded-xl text-xs font-bold shadow-sm active:scale-95">
-          + 노트
+          + 노트 추가
+        </button>
+        <button onclick="openShareRoomModal()" class="px-2.5 py-1.5 bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 rounded-xl text-xs font-bold shadow-sm active:scale-95">
+          공유방
         </button>
         <button onclick="openTrashView()" class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-700 shadow-sm active:scale-95">
           휴지통 <span id="trash-count-badge" class="text-gray-400 font-normal">0</span>
@@ -310,6 +308,14 @@
         </button>
       </div>
     </header>
+
+    <div id="shared-room-banner" class="hidden mx-4 mb-2 px-3 py-2 rounded-xl bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-xs font-bold flex justify-between items-center shrink-0">
+      <span id="shared-room-banner-text" class="truncate">공유방 연결됨</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="copyShareInviteLink()" class="px-2 py-1 rounded-lg bg-white text-purple-950 text-[11px] border border-purple-200">초대 복사</button>
+        <button onclick="leaveSharedRoom()" class="px-2 py-1 rounded-lg bg-purple-900 text-white text-[11px]">나가기</button>
+      </div>
+    </div>
 
     <main id="home-grid" class="flex-1 overflow-y-auto px-4 pb-28 grid grid-cols-2 gap-4 content-start no-scrollbar"></main>
 
@@ -344,11 +350,7 @@
       <button onclick="goHome()" id="editor-home-btn" class="text-sm font-bold flex items-center gap-1 px-2 py-1 rounded-lg active:bg-black/5 shrink-0">
         ← 홈
       </button>
-      <div class="flex items-center gap-2">
-        <button onclick="openNoteShareSelector(currentNoteId)" id="editor-share-pill"
-          class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition active:scale-95 max-w-[140px] truncate">
-          비공개
-        </button>
+      <div class="flex items-center gap-2.5">
         <button onclick="toggleAllChecklists()" id="all-check-square" title="전체 체크 / 해제"
           class="w-[18px] h-[18px] rounded border-[1.8px] flex items-center justify-center text-[10px] font-bold transition active:scale-90">
         </button>
@@ -401,15 +403,6 @@
       <div class="flex justify-between items-center pb-3 mb-4 border-b border-gray-100">
         <span class="text-sm font-bold text-gray-900">노트 옵션</span>
         <button onclick="closeEditorDrawer()" class="w-7 h-7 rounded-lg bg-[#EDE9FE] text-xs font-bold text-purple-950">✕</button>
-      </div>
-
-      <div class="mb-5">
-        <div class="text-xs font-bold text-gray-500 mb-2">공유 대상 설정 (다중 방 가능)</div>
-        <button onclick="closeEditorDrawer(); openNoteShareSelector(currentNoteId);" id="drawer-share-toggle-btn"
-          class="w-full py-2.5 px-3.5 rounded-xl border text-left text-xs font-bold flex justify-between items-center transition">
-          <span id="drawer-share-label" class="truncate pr-2">비공개 (내 보관함 전용)</span>
-          <span id="drawer-share-badge" class="px-2 py-0.5 rounded-md text-[11px] shrink-0">설정 →</span>
-        </button>
       </div>
 
       <div class="mb-5">
@@ -494,7 +487,7 @@
       </div>
 
       <div class="mb-5">
-        <div class="text-xs font-bold text-gray-700 mb-2">4. 체크리스트 모양 선택 (옆으로 스와이프)</div>
+        <div class="text-xs font-bold text-gray-700 mb-2">4. 리스트 모양 선택 (옆으로 스와이프)</div>
         <div id="sheet-layout-carousel" onscroll="handlePagedCarouselScroll('sheet')" class="paged-carousel-track no-scrollbar"></div>
         <div id="sheet-layout-dots" class="flex justify-center items-center gap-2 mt-2.5"></div>
       </div>
@@ -509,7 +502,8 @@
   <div id="add-block-modal" class="hidden fixed inset-0 bg-black/40 z-30 flex items-end justify-center" onclick="closeAddBlockModal(event)">
     <div class="w-full max-w-[600px] bg-white rounded-t-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
       <div class="w-10 h-1 bg-[#DDD6FE] rounded-full mx-auto mb-3"></div>
-      <h3 class="text-sm font-bold text-gray-900 mb-3">새로운 리스트 추가</h3>
+      <h3 class="text-sm font-bold text-gray-900 mb-1">새로운 리스트 추가</h3>
+      <p id="insert-position-hint" class="text-[11px] text-purple-900 font-semibold mb-3">선택된 리스트 바로 아래에 추가됩니다.</p>
 
       <div class="mb-3.5">
         <div class="text-[11px] font-bold text-gray-600 mb-1.5">리스트 배경색</div>
@@ -524,95 +518,53 @@
     </div>
   </div>
 
-  <!-- ================= 5. 내 기기 동기화 · 다중 공유방 · 안전 백업 모달 ================= -->
-  <div id="sync-hub-modal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4" onclick="closeSyncHubModal(event)">
-    <div class="w-full max-w-[380px] bg-white rounded-3xl p-5 shadow-2xl max-h-[88dvh] overflow-y-auto no-scrollbar" onclick="event.stopPropagation()">
-      <div class="flex justify-between items-center mb-2">
-        <h3 class="text-base font-bold text-gray-900">내 기기 동기화 및 백업 관리</h3>
-        <button onclick="closeSyncHubModal()" class="w-7 h-7 rounded-lg bg-gray-100 text-xs font-bold text-gray-600">✕</button>
-      </div>
+  <!-- ================= 5. 개인별 독립 공간(프로필) 관리 모달 ================= -->
+  <div id="profile-modal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-5" onclick="closeProfileModal(event)">
+    <div class="w-full max-w-[360px] bg-white rounded-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
+      <h3 class="text-base font-bold text-gray-900 mb-1">개인 사용 공간 선택</h3>
+      <p class="text-xs text-gray-500 mb-4">사용자마다 독립된 보관함에 노트와 사진이 따로 저장됩니다.</p>
 
-      <div id="sync-status-banner" class="text-[11px] font-bold px-3 py-2 rounded-xl bg-gray-100 text-gray-600 mb-4">
-        연결 상태 확인 중...
-      </div>
+      <div id="profile-list" class="space-y-2 mb-4 max-h-52 overflow-y-auto no-scrollbar"></div>
 
-      <!-- 1) 내 개인 백업 코드 -->
-      <div class="p-3.5 rounded-2xl bg-[#F5F3FF] border border-[#DDD6FE] mb-3.5">
-        <div class="text-xs font-bold text-purple-950 mb-1">1. 내 개인 동기화 코드 (비공개 노트 개별 PATCH 저장)</div>
-        <p class="text-[11px] text-purple-900/75 mb-2.5 leading-relaxed">
-          노트별 개별 저장(PATCH) 방식으로 동작하여 네트워크가 끊겨도 기존 노트를 덮어쓰지 않습니다.
-        </p>
-        <div class="flex gap-2">
-          <input id="personal-vault-input" type="text" placeholder="예: sera_my_0419"
-            class="flex-1 px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-400" />
-          <button onclick="savePersonalVaultCode()" class="px-3.5 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold shrink-0 active:scale-95">
-            적용
-          </button>
-        </div>
-        <button id="clear-personal-vault-btn" onclick="clearPersonalVaultCode()" class="hidden mt-2 text-[11px] font-bold text-purple-800 underline">
-          개인 코드 해제 (현재 브라우저 전용으로 전환)
+      <div class="flex gap-2 pt-2 border-t border-gray-100">
+        <input id="new-profile-name" type="text" placeholder="새 사용자 이름 (예: 세라)"
+          class="flex-1 px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-300" />
+        <button onclick="createNewProfile()" class="px-3.5 py-2 bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 rounded-xl text-xs font-bold shrink-0">
+          + 추가
         </button>
-      </div>
-
-      <!-- 2) 참여한 공유방 목록 -->
-      <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 mb-3.5">
-        <div class="text-xs font-bold text-gray-900 mb-1">2. 참여한 공유방 목록 (여러 방 추가 가능)</div>
-        <p class="text-[11px] text-gray-500 mb-2.5 leading-relaxed">
-          상대방과 나눌 방 이름을 추가한 뒤, 각 노트의 점 3개(⋮) → <strong>[공유 설정]</strong>에서 원하는 방을 선택하세요.
-        </p>
-        <div class="flex gap-2 mb-3">
-          <input id="new-shared-room-input" type="text" placeholder="새 공유방 이름 (예: 가족방, 친구방)"
-            class="flex-1 px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-300" />
-          <button onclick="addSharedRoom()" class="px-3.5 py-2 bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 rounded-xl text-xs font-bold shrink-0 active:scale-95">
-            + 추가
-          </button>
-        </div>
-        <div id="joined-rooms-list" class="space-y-1.5 max-h-36 overflow-y-auto no-scrollbar"></div>
-      </div>
-
-      <!-- 3) 파일 백업 및 복원 (JSON) -->
-      <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-        <div class="text-xs font-bold text-emerald-950 mb-1">3. 노트 전체 안전 백업 및 복원 (파일 저장)</div>
-        <p class="text-[11px] text-emerald-900/80 mb-2.5 leading-relaxed">
-          브라우저 캐시가 삭제되어도 언제든 즉시 되살릴 수 있도록 전체 노트를 파일(.json)로 저장하거나 불러옵니다.
-        </p>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportAllNotesBackupJSON()" class="py-2.5 px-3 bg-emerald-600 text-white rounded-xl text-xs font-bold active:scale-95">
-            백업 파일 저장
-          </button>
-          <button onclick="triggerRestoreBackupJSON()" class="py-2.5 px-3 bg-white border border-emerald-300 text-emerald-900 rounded-xl text-xs font-bold active:scale-95">
-            백업 불러오기
-          </button>
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= 5-2. 개별 노트·파일 다중 공유방 선택 바텀시트 ================= -->
-  <div id="note-share-modal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-end justify-center" onclick="closeNoteShareSelector(event)">
-    <div class="w-full max-w-[600px] bg-white rounded-t-3xl p-5 shadow-2xl max-h-[80dvh] flex flex-col" onclick="event.stopPropagation()">
-      <div class="w-10 h-1 bg-[#DDD6FE] rounded-full mx-auto mb-3"></div>
-      <h3 id="note-share-modal-title" class="text-base font-bold text-gray-900 mb-1">공유할 방 선택 (중복 선택 가능)</h3>
-      <p id="note-share-modal-desc" class="text-xs text-gray-500 mb-3">선택한 모든 방에 이 노트가 실시간으로 공유됩니다. 모두 해제하면 비공개로 전환됩니다.</p>
+  <!-- ================= 5-2. 고유 방 ID 기반 공유방 생성/입장 모달 ================= -->
+  <div id="share-room-modal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-5" onclick="closeShareRoomModal(event)">
+    <div class="w-full max-w-[380px] bg-white rounded-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
+      <h3 class="text-base font-bold text-gray-900 mb-1">공유방 만들기 / 입장</h3>
+      <p class="text-xs text-gray-500 mb-3">같은 방 이름을 써도 고유 방 ID가 따로 부여되어 충돌하지 않습니다.</p>
 
-      <div class="flex gap-2 mb-3">
-        <input id="quick-add-room-in-selector" type="text" placeholder="새 방 이름 바로 추가 (예: 친구방)"
-          class="flex-1 px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-300" />
-        <button onclick="quickAddRoomAndAssign()" class="px-3.5 py-2 bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 rounded-xl text-xs font-bold shrink-0">
-          + 추가 후 체크
+      <div class="space-y-2.5 mb-4">
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-1">방 표시 이름 (중복 가능)</label>
+          <input id="share-room-title-input" type="text" placeholder="예: 주말 캠핑 준비"
+            class="w-full px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-300" />
+        </div>
+        <button onclick="createUniqueShareRoom()" class="w-full py-2.5 bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 rounded-xl text-xs font-bold active:scale-98">
+          + 고유 ID로 새 공유방 만들기
         </button>
       </div>
 
-      <div id="note-share-rooms-checklist" class="flex-1 overflow-y-auto space-y-2 mb-4 no-scrollbar"></div>
-
-      <div class="flex gap-2">
-        <button onclick="setTargetNotePrivate()" class="flex-1 py-3 bg-gray-100 text-gray-700 rounded-xl text-xs font-bold">
-          전체 해제 (비공개)
-        </button>
-        <button onclick="closeNoteShareSelector()" class="flex-1 py-3 bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 rounded-xl text-xs font-bold">
-          완료
-        </button>
+      <div class="pt-3 border-t border-gray-100">
+        <label class="block text-[11px] font-bold text-gray-600 mb-1">기존 공유방 코드(ID) 또는 초대 링크로 입장</label>
+        <div class="flex gap-2">
+          <input id="join-room-code-input" type="text" placeholder="예: rm_8f3k29a1 또는 초대 링크"
+            class="flex-1 px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-purple-300" />
+          <button onclick="joinShareRoomByCode()" class="px-3.5 py-2 bg-gray-900 text-white rounded-xl text-xs font-bold shrink-0">
+            입장
+          </button>
+        </div>
       </div>
+
+      <div id="saved-rooms-list" class="mt-4 space-y-1.5 max-h-36 overflow-y-auto no-scrollbar"></div>
     </div>
   </div>
 
@@ -660,13 +612,9 @@
     </div>
   </div>
 
-  <!-- ================= 1-3. 점 3개(⋮) 미니 팝오버 메뉴 ================= -->
+  <!-- ================= 1-3. 점 3개(⋮) 바로 아래쪽에 뜨는 미니 팝오버 메뉴 ================= -->
   <div id="card-popover-backdrop" class="hidden fixed inset-0 z-40" onclick="closeCardPopover()">
     <div id="card-mini-popover" class="mini-popover" onclick="event.stopPropagation()">
-      <button type="button" id="popover-share-btn" onclick="openShareSelectorFromPopover()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-purple-900">
-        공유 설정
-      </button>
-      <div class="my-1 border-t border-gray-100"></div>
       <button type="button" onclick="duplicateTargetNote()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800">
         복사
       </button>
@@ -718,136 +666,32 @@
 <input type="file" id="hidden-file-input" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)" />
 <input type="file" id="single-gallery-input" accept="image/*" class="hidden" onchange="handleSinglePhotoUpload(event)" />
 <input type="file" id="single-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleSinglePhotoUpload(event)" />
-<input type="file" id="backup-restore-input" accept=".json,application/json" class="hidden" onchange="handleRestoreBackupJSON(event)" />
 
 <script>
-  // =========================================================================
-  // [필수 설정] 아래 따옴표 안에 Firebase Realtime Database URL을 넣어주세요!
-  // 예: const FIREBASE_DB_URL = "https://checklist-xxxxx-default-rtdb.firebaseio.com";
-  // =========================================================================
-  const FIREBASE_DB_URL = "https://checklist-f6f5b-default-rtdb.firebaseio.com/";
-
-  const DB_NAME = 'PostitHybridApp_DB_v10';
-  const STORE_NAME = 'localPersonalVault';
-  const LOCAL_VAULT_KEY = 'personal_main_vault_v10';
-  const SYNC_META_KEY = 'postit_sync_meta_v10';
+  const DB_NAME = 'PostitHybridApp_DB_v8';
+  const STORE_NAME = 'userSpaces';
+  const META_KEY = 'postit_profiles_meta_v8';
   let dbInstance = null;
 
-  let personalVaultCode = '';
-  let joinedSharedRooms = [];
+  let profiles = [{ id: 'user_default', name: '내 공간' }];
+  let currentProfileId = 'user_default';
 
-  const CLIENT_INSTANCE_ID = 'client_' + Math.random().toString(36).slice(2, 10);
-  let isInitialCloudHydrated = false;
-  let dirtyNoteIdsForCloud = new Set();
-  let deletedNoteIdsForCloud = new Set();
-  let permanentlyDeletedIds = new Set();
-  let dirtyRoomsForCloud = new Set();
+  // 고유 방 ID 기반 공유 상태
+  let activeShareRoom = null; // { roomId, roomTitle, createdAt }
+  let savedShareRooms = [];
 
-  let cloudSaveDebounceTimer = null;
-  let activeEventSources = {};
-  let cloudPollingTimer = null;
-  let isCloudConnected = false;
-  let shareSelectorTargetNoteId = null;
+  // 현재 사용·편집 중인 리스트(블록) ID 추적
+  let activeEditingBlockId = null;
 
-  function getCleanFirebaseUrl() {
-    return (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
-  }
-
-  function encodeFirebaseKey(str) {
-    const clean = (str || '').trim();
-    return encodeURIComponent(clean).replace(/[.#$\[\]]/g, '_');
-  }
-
-  // 부모 폴더가 삭제되었거나 연결이 끊긴 '고아 노트'를 자동으로 홈 화면(parentId = null)으로 복구
-  function repairOrphanNotes() {
-    const validIds = new Set(notes.map(n => n.id));
-    let repaired = false;
-    notes.forEach(n => {
-      if (n.parentId && (!validIds.has(n.parentId) || n.parentId === n.id)) {
-        n.parentId = null;
-        repaired = true;
-      }
-    });
-    if (repaired) saveLocalVault();
-  }
-
-  function loadSyncMeta() {
-    try {
-      const raw = localStorage.getItem(SYNC_META_KEY) || localStorage.getItem('postit_sync_meta_v9');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        personalVaultCode = parsed.personalVaultCode || '';
-        joinedSharedRooms = Array.isArray(parsed.joinedSharedRooms) ? parsed.joinedSharedRooms : [];
-        if (Array.isArray(parsed.permanentlyDeletedIds)) {
-          permanentlyDeletedIds = new Set(parsed.permanentlyDeletedIds);
-        }
-      }
-    } catch (_) {}
-  }
-
-  function saveSyncMeta() {
-    try {
-      localStorage.setItem(SYNC_META_KEY, JSON.stringify({
-        personalVaultCode,
-        joinedSharedRooms,
-        permanentlyDeletedIds: Array.from(permanentlyDeletedIds)
-      }));
-    } catch (_) {}
-  }
-
-  function getNoteSharedRooms(note) {
-    if (!note) return [];
-    if (Array.isArray(note.sharedRooms)) return note.sharedRooms;
-    return [];
-  }
-
-  function updateSyncStatusIndicator(connected, customText) {
-    isCloudConnected = connected;
-    const dot = document.getElementById('sync-status-dot');
-    const badgeText = document.getElementById('sync-hub-badge-text');
-    const banner = document.getElementById('sync-status-banner');
-    const clearVaultBtn = document.getElementById('clear-personal-vault-btn');
-
-    const hasAnyCloudTarget = Boolean(personalVaultCode || joinedSharedRooms.length > 0);
-
-    if (badgeText) {
-      if (personalVaultCode && joinedSharedRooms.length > 0) {
-        badgeText.textContent = `내동기화 · 방 ${joinedSharedRooms.length}개 ▾`;
-      } else if (personalVaultCode) {
-        badgeText.textContent = `내동기화 ON ▾`;
-      } else if (joinedSharedRooms.length > 0) {
-        badgeText.textContent = `공유방 ${joinedSharedRooms.length}개 ▾`;
-      } else {
-        badgeText.textContent = `동기화 · 백업 ▾`;
-      }
+  function generateUniqueRoomId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return 'rm_' + window.crypto.randomUUID().replace(/-/g, '').slice(0, 12);
     }
+    return 'rm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
 
-    if (dot) {
-      dot.className = `w-1.5 h-1.5 rounded-full ${
-        !hasAnyCloudTarget ? 'bg-gray-400' : connected ? 'bg-emerald-500' : 'bg-amber-400'
-      }`;
-    }
-
-    if (clearVaultBtn) {
-      if (personalVaultCode) clearVaultBtn.classList.remove('hidden');
-      else clearVaultBtn.classList.add('hidden');
-    }
-
-    if (banner) {
-      if (!getCleanFirebaseUrl()) {
-        banner.className = 'text-[11px] font-bold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 mb-4';
-        banner.textContent = '로컬 보호 모드 (아래 3번 파일 백업으로 언제든 저장 가능)';
-      } else if (!hasAnyCloudTarget) {
-        banner.className = 'text-[11px] font-bold px-3 py-2 rounded-xl bg-gray-100 text-gray-600 mb-4';
-        banner.textContent = '현재 기기 단독 사용 중 (개인 코드나 공유방을 설정하세요)';
-      } else if (connected) {
-        banner.className = 'text-[11px] font-bold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 mb-4';
-        banner.textContent = customText || `안전 개별 동기화(PATCH) 연결됨`;
-      } else {
-        banner.className = 'text-[11px] font-bold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 mb-4';
-        banner.textContent = customText || '클라우드 연결 확인 중...';
-      }
-    }
+  function getStorageScopeKey() {
+    return activeShareRoom ? `room_${activeShareRoom.roomId}` : currentProfileId;
   }
 
   function openAppDB() {
@@ -868,14 +712,38 @@
     });
   }
 
+  function saveProfilesMeta() {
+    try {
+      localStorage.setItem(META_KEY, JSON.stringify({
+        profiles,
+        currentProfileId,
+        activeShareRoom,
+        savedShareRooms
+      }));
+    } catch (_) {}
+  }
+
+  function loadProfilesMeta() {
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+          profiles = parsed.profiles;
+          currentProfileId = parsed.currentProfileId || profiles[0].id;
+        }
+        activeShareRoom = parsed.activeShareRoom || null;
+        savedShareRooms = Array.isArray(parsed.savedShareRooms) ? parsed.savedShareRooms : [];
+      }
+    } catch (_) {}
+  }
+
   function getInitialGuideNotes() {
     return [
       {
         id: 'guide_note_1',
         title: '앱 사용 설명서',
         parentId: null,
-        sharedRooms: [],
-        updatedAt: Date.now(),
         bgColor: '#FEF9C3',
         paper: 'grid',
         blocks: [
@@ -884,7 +752,7 @@
             type: 'plain-text',
             done: false,
             title: '',
-            memo: '1. 상단 [동기화 · 백업]에서 개인 동기화 코드를 넣으면 노트별 개별(PATCH) 방식으로 안전하게 동기화됩니다.',
+            memo: '1. 속지 빈 칸을 톡 누르면 칸에 맞춰 바로 일반 메모를 쓸 수 있습니다.',
             cardBg: 'transparent',
             photos: [],
             subChecks: []
@@ -893,12 +761,12 @@
             id: 'gb_2',
             type: 'left-photo',
             done: false,
-            title: '2. 각 노트의 점 3개(⋮) → [공유 설정]에서 가족방·친구방 등 여러 방에 동시 공유할 수 있습니다',
+            title: '2. 사용 중인 리스트를 누른 뒤 리스트 추가를 누르면 바로 아래에 추가됩니다',
             memo: '우측 + 버튼으로 하위 체크리스트를 바로 추가할 수 있습니다.',
             cardBg: 'rgba(255,255,255,0.92)',
             photos: [],
             subChecks: [
-              { id: 'sc_1', text: '상단 [동기화 · 백업] → [백업 파일 저장]으로 언제든 파일 백업이 가능합니다.', done: false, isPlainMemo: false }
+              { id: 'sc_1', text: '체크박스 해제 후 메모에서 지우기 시 줄이 삭제됩니다.', done: false, isPlainMemo: false }
             ]
           },
           {
@@ -928,32 +796,39 @@
     ];
   }
 
-  function saveLocalVault() {
-    const localPayload = {
+  function saveStateToDB() {
+    const scopeKey = getStorageScopeKey();
+    const payload = {
+      roomMeta: activeShareRoom,
       notes,
       trashedNotes,
       recentTabIds,
       baseBgColors,
       baseBlockColors,
-      cpRecentColors,
-      joinedSharedRooms
+      cpRecentColors
     };
+
     if (dbInstance) {
       try {
         const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(localPayload, LOCAL_VAULT_KEY);
+        tx.objectStore(STORE_NAME).put(payload, scopeKey);
       } catch (_) {}
     }
+
     try {
-      localStorage.setItem('postit_local_vault_backup_v10', JSON.stringify(localPayload));
+      localStorage.setItem(`postit_backup_${scopeKey}`, JSON.stringify(payload));
     } catch (_) {}
+
+    /* [공유 DB 연동 지점]
+       상업화 시 Firebase Realtime Database / Firestore 등에 scopeKey(roomId) 기준으로 payload를 저장하고
+       다른 사용자의 실시간 변경을 구독(onValue / onSnapshot)하면 다중 사용자 동기화가 동작합니다. */
   }
 
-  function loadLocalVault() {
+  function loadStateFromDB(scopeKey) {
     return new Promise((resolve) => {
       const tryLocalFallback = () => {
         try {
-          const raw = localStorage.getItem('postit_local_vault_backup_v10') || localStorage.getItem('postit_local_vault_backup_v9');
+          const raw = localStorage.getItem(`postit_backup_${scopeKey}`);
           resolve(raw ? JSON.parse(raw) : null);
         } catch (_) {
           resolve(null);
@@ -966,7 +841,7 @@
       }
       try {
         const tx = dbInstance.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get(LOCAL_VAULT_KEY);
+        const req = tx.objectStore(STORE_NAME).get(scopeKey);
         req.onsuccess = () => {
           if (req.result) resolve(req.result);
           else tryLocalFallback();
@@ -976,700 +851,6 @@
         tryLocalFallback();
       }
     });
-  }
-
-  // ================= 노트별 개별(PATCH) 클라우드 저장 (전체 덮어쓰기 방지) =================
-  function saveStateToDB(modifiedNoteOrList = null, extraRoomsToSync = []) {
-    saveLocalVault();
-
-    if (!getCleanFirebaseUrl() || !isInitialCloudHydrated) return;
-
-    const nowTs = Date.now();
-    if (modifiedNoteOrList) {
-      const list = Array.isArray(modifiedNoteOrList) ? modifiedNoteOrList : [modifiedNoteOrList];
-      list.forEach(n => {
-        if (!n || !n.id) return;
-        n.updatedAt = nowTs;
-        n.updatedBy = CLIENT_INSTANCE_ID;
-        dirtyNoteIdsForCloud.add(n.id);
-        deletedNoteIdsForCloud.delete(n.id);
-        getNoteSharedRooms(n).forEach(r => dirtyRoomsForCloud.add(r));
-      });
-    }
-
-    if (Array.isArray(extraRoomsToSync)) {
-      extraRoomsToSync.forEach(r => { if (r) dirtyRoomsForCloud.add(r); });
-    }
-
-    clearTimeout(cloudSaveDebounceTimer);
-    cloudSaveDebounceTimer = setTimeout(() => {
-      flushPendingPatchToCloud();
-    }, 320);
-  }
-
-  async function flushPendingPatchToCloud() {
-    const baseUrl = getCleanFirebaseUrl();
-    if (!baseUrl || !isInitialCloudHydrated) return;
-
-    const targetNoteIds = Array.from(dirtyNoteIdsForCloud);
-    const targetDeleteIds = Array.from(deletedNoteIdsForCloud);
-    const targetRooms = Array.from(dirtyRoomsForCloud);
-
-    dirtyNoteIdsForCloud.clear();
-    deletedNoteIdsForCloud.clear();
-    dirtyRoomsForCloud.clear();
-
-    // 1) 개인 보관함: 전체 배열 덮어쓰기(PUT) 금지 -> 수정된 노트 ID 키만 PATCH
-    if (personalVaultCode && (targetNoteIds.length > 0 || targetDeleteIds.length > 0)) {
-      const vaultKey = encodeFirebaseKey(personalVaultCode);
-      const patchBody = {};
-      targetNoteIds.forEach(id => {
-        const noteObj = notes.find(n => n.id === id);
-        if (noteObj && getNoteSharedRooms(noteObj).length === 0) {
-          patchBody[encodeFirebaseKey(id)] = noteObj;
-        } else {
-          // 공유방으로 이동했거나 삭제된 경우 개인 보관함 맵에서 null로 제거
-          patchBody[encodeFirebaseKey(id)] = null;
-        }
-      });
-      targetDeleteIds.forEach(id => {
-        patchBody[encodeFirebaseKey(id)] = null;
-      });
-
-      if (Object.keys(patchBody).length > 0) {
-        try {
-          const res = await fetch(`${baseUrl}/safe_vaults/${vaultKey}/notesMap.json`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(patchBody)
-          });
-          if (res.ok) updateSyncStatusIndicator(true);
-        } catch (_) {
-          updateSyncStatusIndicator(false, '오프라인 상태 (로컬 안전 저장됨)');
-        }
-      }
-    }
-
-    // 2) 다중 공유방: 해당 방의 notesMap에 변경된 노트 ID만 개별 PATCH
-    const effectiveRooms = targetDeleteIds.length > 0
-      ? Array.from(new Set([...targetRooms, ...joinedSharedRooms]))
-      : targetRooms;
-    for (const roomName of effectiveRooms) {
-      const roomKey = encodeFirebaseKey(roomName);
-      const roomPatch = {};
-
-      targetNoteIds.forEach(id => {
-        const noteObj = notes.find(n => n.id === id);
-        if (noteObj && getNoteSharedRooms(noteObj).includes(roomName)) {
-          const hasSharedParentInRoom = noteObj.parentId && notes.some(
-            p => p.id === noteObj.parentId && getNoteSharedRooms(p).includes(roomName)
-          );
-          roomPatch[encodeFirebaseKey(id)] = {
-            ...noteObj,
-            roomParentId: hasSharedParentInRoom ? noteObj.parentId : null
-          };
-        } else {
-          roomPatch[encodeFirebaseKey(id)] = null;
-        }
-      });
-      targetDeleteIds.forEach(id => {
-        roomPatch[encodeFirebaseKey(id)] = null;
-      });
-
-      if (Object.keys(roomPatch).length > 0) {
-        try {
-          const res = await fetch(`${baseUrl}/safe_rooms/${roomKey}/notesMap.json`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(roomPatch)
-          });
-          if (res.ok) updateSyncStatusIndicator(true);
-        } catch (_) {
-          updateSyncStatusIndicator(false, '오프라인 상태 (로컬 안전 저장됨)');
-        }
-      }
-    }
-  }
-
-  async function fetchSafePersonalVault(code) {
-    const baseUrl = getCleanFirebaseUrl();
-    if (!baseUrl || !code) return null;
-    const key = encodeFirebaseKey(code);
-    try {
-      // 신규 safe_vaults 경로 우선 조회, 없으면 구버전 personal_vaults 호환 조회
-      const res = await fetch(`${baseUrl}/safe_vaults/${key}.json`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.notesMap) {
-          updateSyncStatusIndicator(true);
-          return Object.values(data.notesMap).filter(Boolean);
-        }
-      }
-      const legacyRes = await fetch(`${baseUrl}/personal_vaults/${key}.json`);
-      if (legacyRes.ok) {
-        const legacyData = await legacyRes.json();
-        if (legacyData && Array.isArray(legacyData.privateNotes)) {
-          updateSyncStatusIndicator(true);
-          return legacyData.privateNotes;
-        }
-      }
-      updateSyncStatusIndicator(true);
-      return [];
-    } catch (_) {
-      return null;
-    }
-  }
-
-  async function fetchSafeRoom(roomName) {
-    const baseUrl = getCleanFirebaseUrl();
-    if (!baseUrl || !roomName) return null;
-    const key = encodeFirebaseKey(roomName);
-    try {
-      const res = await fetch(`${baseUrl}/safe_rooms/${key}.json`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.notesMap) {
-          updateSyncStatusIndicator(true);
-          return Object.values(data.notesMap).filter(Boolean);
-        }
-      }
-      const legacyRes = await fetch(`${baseUrl}/multi_rooms/${key}.json`);
-      if (legacyRes.ok) {
-        const legacyData = await legacyRes.json();
-        if (legacyData && Array.isArray(legacyData.roomNotes)) {
-          updateSyncStatusIndicator(true);
-          return legacyData.roomNotes;
-        }
-      }
-      updateSyncStatusIndicator(true);
-      return [];
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function preserveFocusAndRerender() {
-    repairOrphanNotes();
-    const activeEl = document.activeElement;
-    const activeBlockId = activeEl?.closest('[data-block-id]')?.getAttribute('data-block-id') || null;
-    const activeSubId = activeEl?.closest('[data-sub-id]')?.getAttribute('data-sub-id') || null;
-    const activeRole = activeEl?.getAttribute('data-role') || null;
-    const activeId = activeEl?.id || null;
-    const selStart = typeof activeEl?.selectionStart === 'number' ? activeEl.selectionStart : null;
-
-    const isEditorOpen = !document.getElementById('editor-view').classList.contains('hidden');
-    if (isEditorOpen) {
-      if (!notes.some(n => n.id === currentNoteId)) {
-        goHome();
-        return;
-      }
-      renderEditor();
-      requestAnimationFrame(() => {
-        let targetToFocus = null;
-        if (activeId) targetToFocus = document.getElementById(activeId);
-        else if (activeSubId) targetToFocus = document.querySelector(`[data-sub-id="${activeSubId}"] textarea`);
-        else if (activeBlockId && activeRole) targetToFocus = document.querySelector(`[data-block-id="${activeBlockId}"] [data-role="${activeRole}"]`);
-        else if (activeBlockId) targetToFocus = document.querySelector(`[data-block-id="${activeBlockId}"] textarea`);
-
-        if (targetToFocus) {
-          targetToFocus.focus();
-          if (selStart !== null && typeof targetToFocus.setSelectionRange === 'function') {
-            const safePos = Math.min(selStart, targetToFocus.value.length);
-            targetToFocus.setSelectionRange(safePos, safePos);
-          }
-        }
-      });
-    } else if (!document.getElementById('trash-view').classList.contains('hidden')) {
-      renderTrashList();
-    } else {
-      renderHome();
-    }
-  }
-
-  // 안전 병합: 절대 기존 로컬 노트를 일괄 삭제하지 않고, ID별로 최신 타임스탬프만 추가/갱신
-  function mergeIncomingVaultNotes(incomingList) {
-    if (!Array.isArray(incomingList)) return;
-    let changed = false;
-
-    incomingList.forEach(remoteNote => {
-      if (!remoteNote || !remoteNote.id) return;
-      if (deletedNoteIdsForCloud.has(remoteNote.id) || permanentlyDeletedIds.has(remoteNote.id)) return;
-      if (trashedNotes.some(t => t.id === remoteNote.id)) return;
-
-      const localIdx = notes.findIndex(n => n.id === remoteNote.id);
-      if (localIdx === -1) {
-        notes.push({ ...remoteNote, sharedRooms: [] });
-        changed = true;
-      } else {
-        const localNote = notes[localIdx];
-        const remoteTs = remoteNote.updatedAt || 0;
-        const localTs = localNote.updatedAt || 0;
-        if (remoteTs > localTs && remoteNote.updatedBy !== CLIENT_INSTANCE_ID) {
-          notes[localIdx] = { ...remoteNote, sharedRooms: [] };
-          changed = true;
-        }
-      }
-    });
-
-    if (changed) {
-      repairOrphanNotes();
-      saveLocalVault();
-      preserveFocusAndRerender();
-    }
-  }
-
-  function mergeIncomingRoomNotes(roomName, incomingList) {
-    if (!Array.isArray(incomingList)) return;
-    let changed = false;
-
-    incomingList.forEach(remoteNote => {
-      if (!remoteNote || !remoteNote.id) return;
-      if (deletedNoteIdsForCloud.has(remoteNote.id) || permanentlyDeletedIds.has(remoteNote.id)) return;
-      if (trashedNotes.some(t => t.id === remoteNote.id)) return;
-
-      const localIdx = notes.findIndex(n => n.id === remoteNote.id);
-      const mergedRoomsSet = new Set([
-        ...(localIdx !== -1 ? getNoteSharedRooms(notes[localIdx]) : []),
-        ...(Array.isArray(remoteNote.sharedRooms) ? remoteNote.sharedRooms : []),
-        roomName
-      ]);
-
-      if (localIdx === -1) {
-        notes.push({
-          ...remoteNote,
-          sharedRooms: Array.from(mergedRoomsSet),
-          parentId: remoteNote.roomParentId || null
-        });
-        changed = true;
-      } else {
-        const localNote = notes[localIdx];
-        const remoteTs = remoteNote.updatedAt || 0;
-        const localTs = localNote.updatedAt || 0;
-        if (remoteTs > localTs && remoteNote.updatedBy !== CLIENT_INSTANCE_ID) {
-          const preservedParentId = (localNote.parentId && notes.some(p => p.id === localNote.parentId))
-            ? localNote.parentId
-            : (remoteNote.roomParentId || null);
-          notes[localIdx] = {
-            ...remoteNote,
-            sharedRooms: Array.from(mergedRoomsSet),
-            parentId: preservedParentId
-          };
-          changed = true;
-        } else if (!getNoteSharedRooms(localNote).includes(roomName)) {
-          localNote.sharedRooms = Array.from(mergedRoomsSet);
-          changed = true;
-        }
-      }
-    });
-
-    if (changed) {
-      repairOrphanNotes();
-      saveLocalVault();
-      preserveFocusAndRerender();
-    }
-  }
-
-  function stopAllCloudListeners() {
-    Object.values(activeEventSources).forEach(es => {
-      try { es.close(); } catch (_) {}
-    });
-    activeEventSources = {};
-    if (cloudPollingTimer) {
-      clearInterval(cloudPollingTimer);
-      cloudPollingTimer = null;
-    }
-  }
-
-  function rebuildAllCloudListeners() {
-    stopAllCloudListeners();
-    const baseUrl = getCleanFirebaseUrl();
-    if (!baseUrl || (!personalVaultCode && joinedSharedRooms.length === 0)) {
-      updateSyncStatusIndicator(false);
-      return;
-    }
-
-    if (window.EventSource) {
-      if (personalVaultCode) {
-        const pUrl = `${baseUrl}/safe_vaults/${encodeFirebaseKey(personalVaultCode)}/notesMap.json`;
-        try {
-          const es = new EventSource(pUrl);
-          es.addEventListener('put', () => {
-            updateSyncStatusIndicator(true);
-            fetchSafePersonalVault(personalVaultCode).then(list => list && mergeIncomingVaultNotes(list));
-          });
-          es.addEventListener('patch', () => {
-            updateSyncStatusIndicator(true);
-            fetchSafePersonalVault(personalVaultCode).then(list => list && mergeIncomingVaultNotes(list));
-          });
-          activeEventSources['__personal__'] = es;
-        } catch (_) {}
-      }
-
-      joinedSharedRooms.forEach(roomName => {
-        const rUrl = `${baseUrl}/safe_rooms/${encodeFirebaseKey(roomName)}/notesMap.json`;
-        try {
-          const es = new EventSource(rUrl);
-          es.addEventListener('put', () => {
-            updateSyncStatusIndicator(true);
-            fetchSafeRoom(roomName).then(list => list && mergeIncomingRoomNotes(roomName, list));
-          });
-          es.addEventListener('patch', () => {
-            updateSyncStatusIndicator(true);
-            fetchSafeRoom(roomName).then(list => list && mergeIncomingRoomNotes(roomName, list));
-          });
-          activeEventSources[`room_${roomName}`] = es;
-        } catch (_) {}
-      });
-    }
-
-    cloudPollingTimer = setInterval(async () => {
-      if (document.hidden || !isInitialCloudHydrated) return;
-      if (personalVaultCode) {
-        const pList = await fetchSafePersonalVault(personalVaultCode);
-        if (pList) mergeIncomingVaultNotes(pList);
-      }
-      for (const roomName of joinedSharedRooms) {
-        const rList = await fetchSafeRoom(roomName);
-        if (rList) mergeIncomingRoomNotes(roomName, rList);
-      }
-    }, 4500);
-  }
-
-  // ================= 동기화 허브 · 파일 백업/복원 모달 =================
-  function openSyncHubModal() {
-    document.getElementById('personal-vault-input').value = personalVaultCode;
-    renderJoinedRoomsList();
-    updateSyncStatusIndicator(isCloudConnected);
-    document.getElementById('sync-hub-modal').classList.remove('hidden');
-  }
-
-  function closeSyncHubModal(e) {
-    if (!e || e.target.id === 'sync-hub-modal') {
-      document.getElementById('sync-hub-modal').classList.add('hidden');
-    }
-  }
-
-  function renderJoinedRoomsList() {
-    const listEl = document.getElementById('joined-rooms-list');
-    if (joinedSharedRooms.length === 0) {
-      listEl.innerHTML = `<div class="text-[11px] text-gray-400 py-2 text-center">추가된 공유방이 없습니다.</div>`;
-      return;
-    }
-    listEl.innerHTML = joinedSharedRooms.map(room => `
-      <div class="flex justify-between items-center px-3 py-2 bg-white rounded-xl border border-gray-200">
-        <span class="text-xs font-bold text-gray-800 truncate">${room}</span>
-        <button onclick="leaveSharedRoom('${room.replace(/'/g, "\'")}')" class="text-[11px] font-bold text-red-500 px-2 py-0.5 rounded-lg hover:bg-red-50 shrink-0">
-          나가기
-        </button>
-      </div>
-    `).join('');
-  }
-
-  async function savePersonalVaultCode() {
-    const val = document.getElementById('personal-vault-input').value.trim();
-    if (!val) return;
-    if (!getCleanFirebaseUrl()) {
-      alert('코드 상단 FIREBASE_DB_URL에 Firebase 데이터베이스 주소를 먼저 입력해 주세요.');
-      return;
-    }
-
-    personalVaultCode = val;
-    saveSyncMeta();
-
-    // 1단계: 서버에 이미 있던 노트를 먼저 안전하게 가져와 로컬과 병합 (덮어쓰기 차단)
-    const cloudList = await fetchSafePersonalVault(personalVaultCode);
-    if (cloudList) {
-      mergeIncomingVaultNotes(cloudList);
-    }
-
-    // 2단계: 로컬에만 있던 내 비공개 노트들을 개별 ID PATCH로 안전하게 업로드
-    isInitialCloudHydrated = true;
-    const localPrivate = notes.filter(n => getNoteSharedRooms(n).length === 0);
-    if (localPrivate.length > 0) {
-      saveStateToDB(localPrivate);
-    }
-
-    rebuildAllCloudListeners();
-    updateSyncStatusIndicator(true);
-    renderHome();
-  }
-
-  function clearPersonalVaultCode() {
-    personalVaultCode = '';
-    saveSyncMeta();
-    rebuildAllCloudListeners();
-    updateSyncStatusIndicator(joinedSharedRooms.length > 0);
-    renderHome();
-  }
-
-  async function addSharedRoom() {
-    const input = document.getElementById('new-shared-room-input');
-    const roomName = input.value.trim();
-    if (!roomName) return;
-    if (!getCleanFirebaseUrl()) {
-      alert('코드 상단 FIREBASE_DB_URL에 Firebase 데이터베이스 주소를 먼저 입력해 주세요.');
-      return;
-    }
-
-    if (!joinedSharedRooms.includes(roomName)) {
-      joinedSharedRooms.push(roomName);
-      saveSyncMeta();
-    }
-    input.value = '';
-
-    const rList = await fetchSafeRoom(roomName);
-    if (rList) {
-      mergeIncomingRoomNotes(roomName, rList);
-    }
-
-    rebuildAllCloudListeners();
-    renderJoinedRoomsList();
-    renderHome();
-  }
-
-  function leaveSharedRoom(roomName) {
-    joinedSharedRooms = joinedSharedRooms.filter(r => r !== roomName);
-    saveSyncMeta();
-
-    const nextNotes = [];
-    notes.forEach(n => {
-      const rooms = getNoteSharedRooms(n);
-      if (!rooms.includes(roomName)) {
-        nextNotes.push(n);
-      } else {
-        const remain = rooms.filter(r => r !== roomName);
-        if (remain.length > 0) {
-          nextNotes.push({ ...n, sharedRooms: remain });
-        }
-      }
-    });
-    notes = nextNotes;
-    repairOrphanNotes();
-    saveLocalVault();
-
-    rebuildAllCloudListeners();
-    renderJoinedRoomsList();
-    renderHome();
-  }
-
-  // ================= JSON 전체 백업 내보내기 & 불러오기 =================
-  function exportAllNotesBackupJSON() {
-    const backupData = {
-      version: 'postit_backup_v1',
-      exportedAt: new Date().toISOString(),
-      notes,
-      trashedNotes,
-      joinedSharedRooms,
-      baseBgColors,
-      baseBlockColors,
-      cpRecentColors
-    };
-    const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const dateTag = new Date().toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `postit_notes_backup_${dateTag}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function triggerRestoreBackupJSON() {
-    const inp = document.getElementById('backup-restore-input');
-    inp.value = '';
-    inp.click();
-  }
-
-  function handleRestoreBackupJSON(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        const parsed = JSON.parse(ev.target.result);
-        if (!parsed || !Array.isArray(parsed.notes)) {
-          alert('올바른 포스트잇 백업 파일(.json)이 아닙니다.');
-          return;
-        }
-        // 기존 노트를 지우지 않고 백업 파일의 노트들을 ID 기준으로 안전 병합
-        let restoredCount = 0;
-        parsed.notes.forEach(bNote => {
-          if (!bNote || !bNote.id) return;
-          const idx = notes.findIndex(n => n.id === bNote.id);
-          if (idx === -1) {
-            notes.push(bNote);
-            restoredCount++;
-          } else if ((bNote.updatedAt || 0) >= (notes[idx].updatedAt || 0)) {
-            notes[idx] = bNote;
-            restoredCount++;
-          }
-        });
-        if (Array.isArray(parsed.joinedSharedRooms)) {
-          parsed.joinedSharedRooms.forEach(r => {
-            if (!joinedSharedRooms.includes(r)) joinedSharedRooms.push(r);
-          });
-          saveSyncMeta();
-        }
-        repairOrphanNotes();
-        saveStateToDB(notes, joinedSharedRooms);
-        rebuildAllCloudListeners();
-        closeSyncHubModal();
-        renderHome();
-        alert(`백업 파일에서 총 ${restoredCount}개의 노트를 안전하게 복원했습니다.`);
-      } catch (_) {
-        alert('백업 파일을 읽는 중 오류가 발생했습니다.');
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  // ================= 개별 노트·파일 다중 공유방 선택기 =================
-  function openShareSelectorFromPopover() {
-    const id = actionTargetNoteId;
-    closeCardPopover();
-    if (id) openNoteShareSelector(id);
-  }
-
-  function openNoteShareSelector(noteId) {
-    if (!noteId) return;
-    if (!getCleanFirebaseUrl()) {
-      alert('실시간 공유를 사용하려면 먼저 코드 상단의 FIREBASE_DB_URL에 데이터베이스 주소를 입력해 주세요.');
-      return;
-    }
-
-    shareSelectorTargetNoteId = noteId;
-    const target = notes.find(n => n.id === noteId);
-    if (!target) return;
-
-    const children = notes.filter(n => n.parentId === target.id);
-    const isFolder = children.length > 0 && (activeFolderId === target.id || !activeFolderId);
-
-    document.getElementById('note-share-modal-title').textContent = isFolder
-      ? `"${target.folderName || target.title || '묶음 파일'}" 공유방 선택`
-      : `"${target.title || '노트'}" 공유방 선택`;
-
-    document.getElementById('note-share-modal-desc').textContent = isFolder
-      ? '선택한 모든 방에 이 파일과 하위 노트가 함께 실시간 공유됩니다.'
-      : '선택한 모든 방(중복 가능)에 이 노트가 실시간 공유됩니다.';
-
-    renderNoteShareChecklist();
-    document.getElementById('note-share-modal').classList.remove('hidden');
-  }
-
-  function closeNoteShareSelector(e) {
-    if (!e || e.target.id === 'note-share-modal') {
-      document.getElementById('note-share-modal').classList.add('hidden');
-      shareSelectorTargetNoteId = null;
-    }
-  }
-
-  function renderNoteShareChecklist() {
-    const target = notes.find(n => n.id === shareSelectorTargetNoteId);
-    if (!target) return;
-    const activeRooms = getNoteSharedRooms(target);
-
-    const allAvailableRooms = Array.from(new Set([...joinedSharedRooms, ...activeRooms]));
-    const listEl = document.getElementById('note-share-rooms-checklist');
-
-    if (allAvailableRooms.length === 0) {
-      listEl.innerHTML = `<div class="text-xs text-gray-400 text-center py-6">위 입력창에 공유할 방 이름(예: 가족방, 친구방)을 먼저 추가해 주세요.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = allAvailableRooms.map(room => {
-      const checked = activeRooms.includes(room);
-      return `
-        <div onclick="toggleRoomForTargetNote('${room.replace(/'/g, "\'")}')"
-          class="p-3.5 rounded-xl border flex justify-between items-center cursor-pointer transition ${
-            checked ? 'border-emerald-400 bg-emerald-50 text-emerald-950' : 'border-gray-200 bg-gray-50 text-gray-800'
-          }">
-          <span class="text-xs font-bold">${room}</span>
-          <span class="w-5 h-5 rounded-md border flex items-center justify-center text-xs font-bold ${
-            checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-300 bg-white'
-          }">${checked ? '✓' : ''}</span>
-        </div>
-      `;
-    }).join('');
-  }
-
-  async function quickAddRoomAndAssign() {
-    const input = document.getElementById('quick-add-room-in-selector');
-    const roomName = input.value.trim();
-    if (!roomName) return;
-
-    if (!joinedSharedRooms.includes(roomName)) {
-      joinedSharedRooms.push(roomName);
-      saveSyncMeta();
-      const rList = await fetchSafeRoom(roomName);
-      if (rList) mergeIncomingRoomNotes(roomName, rList);
-      rebuildAllCloudListeners();
-    }
-    input.value = '';
-    toggleRoomForTargetNote(roomName, true);
-  }
-
-  function toggleRoomForTargetNote(roomName, forceEnable = null) {
-    const target = notes.find(n => n.id === shareSelectorTargetNoteId);
-    if (!target) return;
-
-    const children = notes.filter(n => n.parentId === target.id);
-    const isFolder = children.length > 0 && (activeFolderId === target.id || !activeFolderId);
-    const currentRooms = getNoteSharedRooms(target);
-    const shouldEnable = forceEnable !== null ? forceEnable : !currentRooms.includes(roomName);
-
-    const affectedNotes = [target];
-    const applyRoomChange = (noteObj) => {
-      const prev = getNoteSharedRooms(noteObj);
-      if (shouldEnable) {
-        if (!prev.includes(roomName)) noteObj.sharedRooms = [...prev, roomName];
-      } else {
-        noteObj.sharedRooms = prev.filter(r => r !== roomName);
-      }
-    };
-
-    applyRoomChange(target);
-    if (isFolder) {
-      children.forEach(c => {
-        applyRoomChange(c);
-        affectedNotes.push(c);
-      });
-    }
-
-    saveStateToDB(affectedNotes, [roomName]);
-    renderNoteShareChecklist();
-
-    if (!document.getElementById('editor-view').classList.contains('hidden')) {
-      renderEditor();
-    } else {
-      renderHome();
-    }
-  }
-
-  function setTargetNotePrivate() {
-    const target = notes.find(n => n.id === shareSelectorTargetNoteId);
-    if (!target) return;
-
-    const children = notes.filter(n => n.parentId === target.id);
-    const isFolder = children.length > 0 && (activeFolderId === target.id || !activeFolderId);
-    const affectedRooms = new Set(getNoteSharedRooms(target));
-    const affectedNotes = [target];
-
-    target.sharedRooms = [];
-    if (isFolder) {
-      children.forEach(c => {
-        getNoteSharedRooms(c).forEach(r => affectedRooms.add(r));
-        c.sharedRooms = [];
-        affectedNotes.push(c);
-      });
-    }
-
-    saveStateToDB(affectedNotes, Array.from(affectedRooms));
-    closeNoteShareSelector();
-    if (!document.getElementById('editor-view').classList.contains('hidden')) {
-      renderEditor();
-    } else {
-      renderHome();
-    }
   }
 
   let notes = getInitialGuideNotes();
@@ -1684,7 +865,7 @@
   let isHomeCardDragging = false;
   let isSpreadingGroup = false;
 
-  let completedSortMode = 'bottom';
+  let completedSortMode = 'stay';
 
   let editingSinglePhotoId = null;
   let singlePhotoLongPressTimer = null;
@@ -1715,7 +896,6 @@
   let homeDragInfo = {
     timer: null,
     active: false,
-    hasMovedSignificantly: false,
     noteId: null,
     el: null,
     mergeTargetId: null,
@@ -1782,6 +962,18 @@
     { id: 'plain-text', label: '텍스트' }
   ];
   const ITEMS_PER_PAGE = 3;
+
+  // 현재 사용·편집 중인 리스트 추적 이벤트
+  document.addEventListener('focusin', (e) => {
+    const blockEl = e.target.closest?.('.block-item[data-block-id]');
+    if (blockEl) {
+      activeEditingBlockId = blockEl.getAttribute('data-block-id');
+    }
+  });
+
+  function markActiveBlock(blockId) {
+    if (blockId) activeEditingBlockId = blockId;
+  }
 
   function autoResizeTextarea(el, minHeightPx = 32) {
     if (!el) return;
@@ -1935,6 +1127,207 @@
       </svg>`;
   }
 
+  // ================= 고유 방 ID 기반 공유방 관리 =================
+  function openShareRoomModal() {
+    renderSavedRoomsList();
+    document.getElementById('share-room-modal').classList.remove('hidden');
+  }
+
+  function closeShareRoomModal(e) {
+    if (!e || e.target.id === 'share-room-modal') {
+      document.getElementById('share-room-modal').classList.add('hidden');
+    }
+  }
+
+  function renderSavedRoomsList() {
+    const listEl = document.getElementById('saved-rooms-list');
+    if (!savedShareRooms.length) {
+      listEl.innerHTML = '';
+      return;
+    }
+    listEl.innerHTML = `
+      <div class="text-[11px] font-bold text-gray-500 mb-1">최근 참여 공유방</div>
+      ${savedShareRooms.map(r => `
+        <button type="button" onclick="activateShareRoom('${r.roomId}', '${escapeSingleQuote(r.roomTitle || '공유방')}')"
+          class="w-full p-2.5 rounded-xl bg-gray-50 hover:bg-[#F5F3FF] border border-gray-200 flex justify-between items-center text-left">
+          <span class="text-xs font-bold text-gray-800 truncate">${r.roomTitle || '이름 없는 방'}</span>
+          <span class="text-[10px] font-mono text-gray-500 shrink-0 ml-2">${r.roomId}</span>
+        </button>
+      `).join('')}
+    `;
+  }
+
+  function escapeSingleQuote(str) {
+    return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+
+  async function createUniqueShareRoom() {
+    const titleInput = document.getElementById('share-room-title-input');
+    const roomTitle = (titleInput.value || '').trim() || '공유 노트방';
+    const roomId = generateUniqueRoomId(); // 이름이 같아도 고유 ID를 부여해 충돌 방지
+
+    const roomObj = { roomId, roomTitle, createdAt: Date.now() };
+    savedShareRooms = [roomObj, ...savedShareRooms.filter(r => r.roomId !== roomId)].slice(0, 10);
+
+    activeShareRoom = roomObj;
+    saveProfilesMeta();
+
+    notes = getInitialGuideNotes();
+    notes[0].title = `${roomTitle}`;
+    trashedNotes = [];
+    recentTabIds = [notes[0].id];
+    activeFolderId = null;
+    saveStateToDB();
+
+    titleInput.value = '';
+    closeShareRoomModal();
+    renderHome();
+  }
+
+  function extractRoomIdFromInput(raw) {
+    const trimmed = (raw || '').trim();
+    if (!trimmed) return '';
+    try {
+      const url = new URL(trimmed);
+      const paramRoom = url.searchParams.get('room');
+      if (paramRoom) return paramRoom.trim();
+    } catch (_) {}
+    return trimmed;
+  }
+
+  function joinShareRoomByCode() {
+    const input = document.getElementById('join-room-code-input');
+    const roomId = extractRoomIdFromInput(input.value);
+    if (!roomId) return;
+
+    const existingMeta = savedShareRooms.find(r => r.roomId === roomId);
+    const roomTitle = existingMeta?.roomTitle || `공유방 (${roomId.slice(-6)})`;
+    input.value = '';
+    closeShareRoomModal();
+    activateShareRoom(roomId, roomTitle);
+  }
+
+  async function activateShareRoom(roomId, roomTitle) {
+    saveStateToDB();
+    const roomObj = { roomId, roomTitle, createdAt: Date.now() };
+    savedShareRooms = [roomObj, ...savedShareRooms.filter(r => r.roomId !== roomId)].slice(0, 10);
+    activeShareRoom = roomObj;
+    saveProfilesMeta();
+
+    const loaded = await loadStateFromDB(`room_${roomId}`);
+    if (loaded && Array.isArray(loaded.notes)) {
+      notes = loaded.notes;
+      trashedNotes = loaded.trashedNotes || [];
+      recentTabIds = loaded.recentTabIds || (notes[0] ? [notes[0].id] : []);
+      if (loaded.roomMeta?.roomTitle) {
+        activeShareRoom.roomTitle = loaded.roomMeta.roomTitle;
+        saveProfilesMeta();
+      }
+    } else {
+      notes = getInitialGuideNotes();
+      notes[0].title = roomTitle;
+      trashedNotes = [];
+      recentTabIds = [notes[0].id];
+      saveStateToDB();
+    }
+
+    activeFolderId = null;
+    renderHome();
+  }
+
+  async function leaveSharedRoom() {
+    if (!activeShareRoom) return;
+    saveStateToDB();
+    activeShareRoom = null;
+    saveProfilesMeta();
+
+    const loaded = await loadStateFromDB(currentProfileId);
+    if (loaded && Array.isArray(loaded.notes)) {
+      notes = loaded.notes;
+      trashedNotes = loaded.trashedNotes || [];
+      recentTabIds = loaded.recentTabIds || [];
+    } else {
+      notes = getInitialGuideNotes();
+      trashedNotes = [];
+      recentTabIds = ['guide_note_1'];
+    }
+    activeFolderId = null;
+    renderHome();
+  }
+
+  function copyShareInviteLink() {
+    if (!activeShareRoom) return;
+    const baseUrl = window.location.href.split('?')[0];
+    const shareUrl = `${baseUrl}?room=${encodeURIComponent(activeShareRoom.roomId)}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
+    }
+    const bannerText = document.getElementById('shared-room-banner-text');
+    const prev = bannerText.textContent;
+    bannerText.textContent = `초대 링크 복사됨 (${activeShareRoom.roomId})`;
+    setTimeout(() => { bannerText.textContent = prev; }, 1800);
+  }
+
+  // ================= 개인별 독립 공간(프로필) 관리 =================
+  function openProfileModal() {
+    renderProfileList();
+    document.getElementById('profile-modal').classList.remove('hidden');
+  }
+
+  function closeProfileModal(e) {
+    if (!e || e.target.id === 'profile-modal') {
+      document.getElementById('profile-modal').classList.add('hidden');
+    }
+  }
+
+  function renderProfileList() {
+    document.getElementById('profile-list').innerHTML = profiles.map(p => {
+      const isCurrent = !activeShareRoom && p.id === currentProfileId;
+      return `
+        <div onclick="switchProfile('${p.id}')"
+          class="p-3 rounded-xl border flex justify-between items-center cursor-pointer ${
+            isCurrent ? 'border-purple-400 bg-[#EDE9FE] text-purple-950' : 'border-gray-200 bg-gray-50 text-gray-800'
+          }">
+          <span class="text-xs font-bold">${p.name}</span>
+          <span class="text-[11px] font-bold">${isCurrent ? '현재 사용 중' : '전환'}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function switchProfile(profileId) {
+    saveStateToDB();
+    activeShareRoom = null;
+    currentProfileId = profileId;
+    saveProfilesMeta();
+
+    const loaded = await loadStateFromDB(profileId);
+    if (loaded && Array.isArray(loaded.notes)) {
+      notes = loaded.notes;
+      trashedNotes = loaded.trashedNotes || [];
+      recentTabIds = loaded.recentTabIds || [];
+    } else {
+      notes = getInitialGuideNotes();
+      trashedNotes = [];
+      recentTabIds = ['guide_note_1'];
+      saveStateToDB();
+    }
+    activeFolderId = null;
+    closeProfileModal();
+    renderHome();
+  }
+
+  async function createNewProfile() {
+    const input = document.getElementById('new-profile-name');
+    const name = input.value.trim();
+    if (!name) return;
+    const newId = 'user_' + Date.now();
+    profiles.push({ id: newId, name });
+    saveProfilesMeta();
+    input.value = '';
+    await switchProfile(newId);
+  }
+
   // ================= 속지 직접 터치 글쓰기 =================
   function handleCanvasDirectClick(e) {
     if (editingSinglePhotoId && !e.target.closest(`[data-block-id="${editingSinglePhotoId}"]`)) {
@@ -1953,6 +1346,7 @@
 
     const lastBlock = note.blocks[note.blocks.length - 1];
     if (lastBlock && lastBlock.type === 'plain-text' && !lastBlock.memo.trim()) {
+      activeEditingBlockId = lastBlock.id;
       const lastTa = document.querySelector(`[data-block-id="${lastBlock.id}"] textarea`);
       if (lastTa) { lastTa.focus(); return; }
     }
@@ -1968,7 +1362,8 @@
       photos: [],
       subChecks: []
     });
-    saveStateToDB(note);
+    activeEditingBlockId = newId;
+    saveStateToDB();
     renderEditor();
 
     requestAnimationFrame(() => {
@@ -2058,8 +1453,9 @@
         note.blocks.push(newPhotoBlock);
       }
 
+      activeEditingBlockId = newId;
       editingSinglePhotoId = newId;
-      saveStateToDB(note);
+      saveStateToDB();
       renderEditor();
     } finally {
       isProcessingSingleUpload = false;
@@ -2069,6 +1465,7 @@
   }
 
   function handleSinglePhotoPointerDown(e, blockId) {
+    markActiveBlock(blockId);
     if (e.target.tagName === 'BUTTON' || e.target.closest('.photo-resize-handle')) return;
     clearTimeout(singlePhotoLongPressTimer);
 
@@ -2112,8 +1509,7 @@
     clearTimeout(singlePhotoLongPressTimer);
     if (singlePhotoResizeState.active) {
       singlePhotoResizeState.active = false;
-      const note = notes.find(n => n.id === currentNoteId);
-      saveStateToDB(note);
+      saveStateToDB();
     }
   });
   document.addEventListener('pointercancel', () => {
@@ -2121,7 +1517,6 @@
     singlePhotoResizeState.active = false;
   });
 
-  // ================= 드래그 이동 중 자동 스크롤 =================
   function startAutoScrollLoop(scrollContainerEl, onSwapCheck) {
     stopAutoScrollLoop();
     autoScrollInterval = setInterval(() => {
@@ -2149,7 +1544,6 @@
     }
   }
 
-  // ================= 가로 스와이프 캐러셀 =================
   function renderPagedLayoutCarousel(targetKey, selectedId, onClickFnName) {
     const track = document.getElementById(`${targetKey}-layout-carousel`);
     const dotsWrap = document.getElementById(`${targetKey}-layout-dots`);
@@ -2217,7 +1611,7 @@
     renderPagedDots(targetKey);
   }
 
-  // ================= 커스텀 컬러 피커 =================
+  // ================= 커스텀 컬러 피커 로직 =================
   function hsvToHex(h, s, v) {
     let f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
     const toHex = x => Math.round(x * 255).toString(16).padStart(2, '0').toUpperCase();
@@ -2339,7 +1733,7 @@
       setAllBlocksCardBg(finalHex);
       renderDrawerControls();
     }
-    saveLocalVault();
+    saveStateToDB();
     closeCustomColorModal();
   }
 
@@ -2387,15 +1781,28 @@
 
   // ================= 홈 화면 렌더링 =================
   function renderHome() {
-    repairOrphanNotes();
-    updateSyncStatusIndicator(isCloudConnected);
+    const activeProfile = profiles.find(p => p.id === currentProfileId);
+    const profileBadge = document.getElementById('current-profile-badge');
+    const homeHeaderTitle = document.getElementById('home-header-title');
+    const roomBanner = document.getElementById('shared-room-banner');
+    const roomBannerText = document.getElementById('shared-room-banner-text');
+
+    if (activeShareRoom) {
+      homeHeaderTitle.textContent = activeShareRoom.roomTitle || '공유방';
+      if (profileBadge) profileBadge.textContent = `공유방 ▾`;
+      roomBanner.classList.remove('hidden');
+      roomBannerText.textContent = `방: ${activeShareRoom.roomTitle} · ID: ${activeShareRoom.roomId}`;
+    } else {
+      homeHeaderTitle.textContent = '내 포스트잇';
+      if (profileBadge && activeProfile) profileBadge.textContent = `${activeProfile.name} ▾`;
+      roomBanner.classList.add('hidden');
+    }
 
     const grid = document.getElementById('home-grid');
     const backBtn = document.getElementById('home-back-btn');
     const titleArea = document.getElementById('home-title-area');
     const folderTitleInput = document.getElementById('folder-title-input');
     const folderLinkBtn = document.getElementById('folder-link-header-btn');
-    const folderShareBtn = document.getElementById('folder-share-toggle-btn');
     document.getElementById('trash-count-badge').textContent = trashedNotes.length;
 
     grid.className = `flex-1 overflow-y-auto px-4 pb-28 grid gap-4 content-start no-scrollbar ${
@@ -2410,23 +1817,15 @@
 
       backBtn.classList.remove('hidden');
       folderLinkBtn.classList.remove('hidden');
-      folderShareBtn.classList.remove('hidden');
       titleArea.classList.add('hidden');
       folderTitleInput.classList.remove('hidden');
       folderTitleInput.value = parent.folderName || parent.title || '';
-
-      const folderRooms = getNoteSharedRooms(parent);
-      folderShareBtn.textContent = folderRooms.length > 0 ? `공유 (${folderRooms.length})` : '파일 공유';
-      folderShareBtn.className = folderRooms.length > 0
-        ? 'px-2.5 py-1.5 bg-emerald-500 text-white border border-emerald-500 rounded-xl text-xs font-bold shadow-sm active:scale-95'
-        : 'px-2.5 py-1.5 bg-white text-gray-700 border border-gray-300 rounded-xl text-xs font-bold shadow-sm active:scale-95';
     } else {
       backBtn.classList.add('hidden');
       folderLinkBtn.classList.add('hidden');
-      folderShareBtn.classList.add('hidden');
       titleArea.classList.remove('hidden');
       folderTitleInput.classList.add('hidden');
-      visibleNotes = notes.filter(n => !n.parentId);
+      visibleNotes = notes.filter(n => n.parentId === null);
     }
 
     grid.innerHTML = visibleNotes.map(note => {
@@ -2435,22 +1834,10 @@
       const previewBlocks = note.blocks.filter(b => b.type !== 'plain-text' && b.type !== 'photo-only' && b.type !== 'single-photo').slice(0, gridCols === 3 ? 3 : 5);
       const theme = getContrastTheme(note.bgColor, '#FFFFFF');
 
-      const groupRoomsSet = new Set(getNoteSharedRooms(note));
-      if (isStackedGroup) {
-        children.forEach(c => getNoteSharedRooms(c).forEach(r => groupRoomsSet.add(r)));
-      }
-      const groupRooms = Array.from(groupRoomsSet);
-
-      const sharedBadgeHTML = groupRooms.length > 0 ? `
-        <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/90 text-white text-[9px] font-bold shrink-0 max-w-[68px] truncate">
-          ${groupRooms.length === 1 ? groupRooms[0] : `${groupRooms[0]} +${groupRooms.length - 1}`}
-        </span>
-      ` : '';
-
       const cornerMoreBtn = `
         <button type="button"
           onclick="event.stopPropagation(); openCardPopover(event, '${note.id}')"
-          title="공유 · 복사 · 변환 · 삭제"
+          title="복사 · 변환 · 삭제"
           class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-lg flex flex-col items-center justify-center gap-[2.5px] text-gray-400 hover:text-gray-600 active:bg-black/10 z-20">
           <span class="w-[3px] h-[3px] rounded-full bg-current"></span>
           <span class="w-[3px] h-[3px] rounded-full bg-current"></span>
@@ -2487,19 +1874,16 @@
                 <div style="color:${theme.titleColor};" class="font-bold ${gridCols === 3 ? 'text-xs' : 'text-sm'} truncate">
                   ${displayGroupTitle}
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  ${sharedBadgeHTML}
-                  <span style="background:${theme.chipBg}; color:${theme.titleColor};"
-                    class="text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0">
-                    +${children.length}
-                  </span>
-                </div>
+                <span style="background:${theme.chipBg}; color:${theme.titleColor};"
+                  class="text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0">
+                  +${children.length}
+                </span>
               </div>
               <div class="space-y-1.5">
                 ${previewBlocks.map(b => `
                   <div class="flex items-center gap-1.5 text-[11px]" style="color:${theme.subColor};">
                     ${b.isPlainMemo ? '' : `
-                      <span style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${b.checkDoneText};"
+                      <span style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
                         class="w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] shrink-0">
                         ${b.done ? '✓' : ''}
                       </span>
@@ -2517,22 +1901,18 @@
       return `
         <div
           data-home-note-id="${note.id}"
-          oncontextmenu="return false;"
           onpointerdown="startHomeCardDragPointer(event, '${note.id}')"
           onclick="handleCardClick('${note.id}')"
           style="background-color: ${note.bgColor}; --line-color:${theme.lineColor}; --dot-color:${theme.dotColor}; border-color:${theme.borderColor};"
           class="home-note-card relative rounded-2xl p-3.5 pb-6 border shadow-sm cursor-pointer transition active:scale-98 paper-${note.paper}">
-          <div class="flex items-center justify-between gap-1 mb-1.5">
-            <div style="color:${theme.titleColor};" class="font-bold ${gridCols === 3 ? 'text-xs' : 'text-sm'} truncate">
-              ${note.title || '제목 없음'}
-            </div>
-            ${sharedBadgeHTML}
+          <div style="color:${theme.titleColor};" class="font-bold ${gridCols === 3 ? 'text-xs' : 'text-sm'} truncate mb-1.5">
+            ${note.title || '제목 없음'}
           </div>
           <div class="space-y-1.5">
             ${previewBlocks.map(b => `
               <div class="flex items-center gap-1.5 text-[11px]" style="color:${theme.subColor};">
                 ${b.isPlainMemo ? '' : `
-                  <span style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${b.checkDoneText};"
+                  <span style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
                     class="w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] shrink-0">
                     ${b.done ? '✓' : ''}
                   </span>
@@ -2566,7 +1946,7 @@
     const parent = notes.find(n => n.id === activeFolderId);
     if (parent) {
       parent.folderName = val;
-      saveStateToDB(parent);
+      saveStateToDB();
     }
   }
 
@@ -2579,13 +1959,11 @@
     const cardEl = e.currentTarget;
     homeDragInfo.startX = e.clientX;
     homeDragInfo.startY = e.clientY;
-    homeDragInfo.hasMovedSignificantly = false;
     latestPointerY = e.clientY;
 
     homeDragInfo.timer = setTimeout(() => {
       isHomeCardDragging = true;
       homeDragInfo.active = true;
-      homeDragInfo.hasMovedSignificantly = false;
       homeDragInfo.noteId = noteId;
       homeDragInfo.el = cardEl;
       homeDragInfo.mergeTargetId = null;
@@ -2612,10 +1990,6 @@
 
     if (!homeDragInfo.active || !homeDragInfo.el) return;
     e.preventDefault();
-    if (Math.hypot(e.clientX - homeDragInfo.startX, e.clientY - homeDragInfo.startY) > 22) {
-      homeDragInfo.hasMovedSignificantly = true;
-    }
-    if (!homeDragInfo.hasMovedSignificantly) return;
 
     const grid = document.getElementById('home-grid');
     const items = Array.from(grid.children);
@@ -2666,20 +2040,16 @@
       const grid = document.getElementById('home-grid');
       Array.from(grid.children).forEach(el => el.classList.remove('merge-target-highlight'));
 
-      if (!activeFolderId && homeDragInfo.mergeTargetId && homeDragInfo.mergeTargetId !== homeDragInfo.noteId && homeDragInfo.hasMovedSignificantly) {
+      if (!activeFolderId && homeDragInfo.mergeTargetId && homeDragInfo.mergeTargetId !== homeDragInfo.noteId) {
         const draggedNote = notes.find(n => n.id === homeDragInfo.noteId);
         const targetNote = notes.find(n => n.id === homeDragInfo.mergeTargetId);
-        if (draggedNote && targetNote && !targetNote.parentId) {
+        if (draggedNote && targetNote) {
           draggedNote.parentId = targetNote.id;
-          const targetRooms = getNoteSharedRooms(targetNote);
-          if (targetRooms.length > 0) {
-            draggedNote.sharedRooms = Array.from(new Set([...getNoteSharedRooms(draggedNote), ...targetRooms]));
-          }
           if (!targetNote.folderName) {
             targetNote.folderName = targetNote.title || '새 묶음';
           }
           recentTabIds = recentTabIds.filter(id => id !== draggedNote.id);
-          saveStateToDB([draggedNote, targetNote], targetRooms);
+          saveStateToDB();
           renderHome();
         }
       } else {
@@ -2701,13 +2071,12 @@
             }
             activeFolderId = newRoot.id;
             notes = [...reorderedGroup, ...otherNotes];
-            saveStateToDB(reorderedGroup);
           } else {
             const childNotes = notes.filter(n => n.parentId !== null);
             const reorderedRoots = orderedIds.map(id => notes.find(n => n.id === id)).filter(Boolean);
             notes = [...reorderedRoots, ...childNotes];
-            saveLocalVault();
           }
+          saveStateToDB();
           renderHome();
         }
       }
@@ -2746,7 +2115,7 @@
     renderHome();
   }
 
-  // ================= 상단 연 노트 탭 & 연결된 노트 칩 순서 이동 =================
+  // ================= 상단 '이전에 연 노트 탭' & '연결된 노트 칩' 꾹 눌러 순서 이동 =================
   function startChipDrag(e, kind, itemId) {
     if (e.target.closest('button[data-close-tab]')) return;
     clearTimeout(chipDragInfo.timer);
@@ -2818,7 +2187,7 @@
 
       if (chipDragInfo.kind === 'tab' && orderedIds.length > 0) {
         recentTabIds = orderedIds;
-        saveLocalVault();
+        saveStateToDB();
         renderEditor();
       } else if (chipDragInfo.kind === 'linked' && orderedIds.length > 0) {
         const groupSet = new Set(orderedIds);
@@ -2835,7 +2204,7 @@
           reorderedGroup[i].parentId = newRoot.id;
         }
         notes = [...reorderedGroup, ...otherNotes];
-        saveStateToDB(reorderedGroup);
+        saveStateToDB();
         renderEditor();
       }
     }
@@ -2897,55 +2266,32 @@
       restored.parentId = null;
     }
     notes.push(restored);
-    saveStateToDB(restored);
+    saveStateToDB();
     renderTrashList();
   }
 
   function permanentlyDeleteNote(noteId) {
     trashedNotes = trashedNotes.filter(n => n.id !== noteId);
-    notes = notes.filter(n => n.id !== noteId);
-    deletedNoteIdsForCloud.add(noteId);
-    permanentlyDeletedIds.add(noteId);
-    saveSyncMeta();
-    saveLocalVault();
-    if (getCleanFirebaseUrl() && isInitialCloudHydrated) {
-      flushPendingPatchToCloud();
-    }
+    saveStateToDB();
     renderTrashList();
   }
 
   function emptyAllTrash() {
-    trashedNotes.forEach(t => {
-      deletedNoteIdsForCloud.add(t.id);
-      permanentlyDeletedIds.add(t.id);
-      notes = notes.filter(n => n.id !== t.id);
-    });
     trashedNotes = [];
-    saveSyncMeta();
-    saveLocalVault();
-    if (getCleanFirebaseUrl() && isInitialCloudHydrated) {
-      flushPendingPatchToCloud();
-    }
+    saveStateToDB();
     renderTrashList();
   }
 
-  // ================= 미니 드롭다운 메뉴 =================
+  // ================= 미니 드롭다운 메뉴 & 복사 =================
   function openCardPopover(e, noteId) {
     actionTargetNoteId = noteId;
-    const target = notes.find(n => n.id === noteId);
-    const shareBtn = document.getElementById('popover-share-btn');
-    if (target && shareBtn) {
-      const rooms = getNoteSharedRooms(target);
-      shareBtn.textContent = rooms.length > 0 ? `공유 설정 (${rooms.length}방)` : '공유 설정';
-    }
-
     const btnRect = e.currentTarget.getBoundingClientRect();
     const backdrop = document.getElementById('card-popover-backdrop');
     const pop = document.getElementById('card-mini-popover');
 
     backdrop.classList.remove('hidden');
 
-    const popW = 136;
+    const popW = 120;
     let left = btnRect.right - popW;
     if (left < 12) left = 12;
     if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
@@ -2967,8 +2313,6 @@
       id: 'n' + Date.now(),
       title: `${origin.title || '노트'} (복사본)`,
       parentId: origin.parentId,
-      sharedRooms: [],
-      updatedAt: Date.now(),
       bgColor: origin.bgColor,
       paper: origin.paper,
       blocks: origin.blocks.map((b, i) => ({
@@ -2979,34 +2323,19 @@
       }))
     };
     notes.push(copyNote);
-    saveStateToDB(copyNote);
+    saveStateToDB();
     closeCardPopover();
     renderHome();
   }
 
   function moveTargetNoteToTrash() {
     if (!actionTargetNoteId) return;
-    const targetNote = notes.find(n => n.id === actionTargetNoteId);
-    if (!targetNote) return;
-
-    const affectedRooms = new Set(getNoteSharedRooms(targetNote));
-    targetNote.sharedRooms = [];
-    deletedNoteIdsForCloud.add(targetNote.id);
-
-    // 하위 묶음 노트가 있었다면 함께 삭제하지 않고 홈 화면 최상위 노트로 안전하게 분리
-    const detachedChildren = [];
-    notes.forEach(n => {
-      if (n.parentId === actionTargetNoteId) {
-        n.parentId = null;
-        detachedChildren.push(n);
-      }
-    });
-
-    trashedNotes.unshift(targetNote);
-    notes = notes.filter(n => n.id !== actionTargetNoteId);
+    const toTrash = notes.filter(n => n.id === actionTargetNoteId || n.parentId === actionTargetNoteId);
+    trashedNotes.unshift(...toTrash);
+    notes = notes.filter(n => n.id !== actionTargetNoteId && n.parentId !== actionTargetNoteId);
     recentTabIds = recentTabIds.filter(id => id !== actionTargetNoteId);
     if (activeFolderId === actionTargetNoteId) activeFolderId = null;
-    saveStateToDB(detachedChildren, Array.from(affectedRooms));
+    saveStateToDB();
     closeCardPopover();
     renderHome();
   }
@@ -3101,6 +2430,7 @@
     const target = notes.find(n => n.id === noteId);
     if (!target) return;
     currentNoteId = noteId;
+    activeEditingBlockId = target.blocks[0]?.id || null;
     editingSinglePhotoId = null;
     pendingPhotoInsertMode = null;
 
@@ -3135,7 +2465,7 @@
         goHome();
       }
     } else {
-      saveLocalVault();
+      saveStateToDB();
       renderEditor();
     }
   }
@@ -3160,7 +2490,7 @@
       b.done = nextState;
       if (b.type === 'split-slim') b.done2 = nextState;
     });
-    saveStateToDB(note);
+    saveStateToDB();
     renderEditor();
   }
 
@@ -3191,7 +2521,7 @@
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
     note.bgColor = hex;
-    saveStateToDB(note);
+    saveStateToDB();
     renderDrawerControls();
     renderEditor();
   }
@@ -3200,7 +2530,7 @@
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
     note.paper = paperId;
-    saveStateToDB(note);
+    saveStateToDB();
     renderDrawerControls();
     renderEditor();
   }
@@ -3211,7 +2541,7 @@
     note.blocks.forEach(b => {
       if (b.type !== 'single-photo') b.cardBg = bgVal;
     });
-    saveStateToDB(note);
+    saveStateToDB();
     renderDrawerControls();
     renderEditor();
   }
@@ -3229,7 +2559,7 @@
         b.done2 = false;
       }
     });
-    saveStateToDB(note);
+    saveStateToDB();
     renderDrawerControls();
     renderEditor();
   }
@@ -3237,22 +2567,6 @@
   function renderDrawerControls() {
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
-
-    const rooms = getNoteSharedRooms(note);
-    const drawerShareBtn = document.getElementById('drawer-share-toggle-btn');
-    const drawerShareLabel = document.getElementById('drawer-share-label');
-    const drawerShareBadge = document.getElementById('drawer-share-badge');
-    if (rooms.length > 0) {
-      drawerShareBtn.className = 'w-full py-2.5 px-3.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-left text-xs font-bold flex justify-between items-center transition';
-      drawerShareLabel.textContent = `공유 중: ${rooms.join(', ')}`;
-      drawerShareBadge.className = 'px-2 py-0.5 rounded-md text-[11px] bg-emerald-500 text-white shrink-0';
-      drawerShareBadge.textContent = `${rooms.length}방`;
-    } else {
-      drawerShareBtn.className = 'w-full py-2.5 px-3.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-700 text-left text-xs font-bold flex justify-between items-center transition';
-      drawerShareLabel.textContent = '비공개 (내 보관함 전용)';
-      drawerShareBadge.className = 'px-2 py-0.5 rounded-md text-[11px] bg-gray-300 text-gray-700 shrink-0';
-      drawerShareBadge.textContent = '설정 →';
-    }
 
     const btnBottom = document.getElementById('drawer-sort-bottom');
     const btnStay = document.getElementById('drawer-sort-stay');
@@ -3288,18 +2602,6 @@
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
     const noteTheme = getContrastTheme(note.bgColor, '#FFFFFF');
-
-    const rooms = getNoteSharedRooms(note);
-    const sharePill = document.getElementById('editor-share-pill');
-    if (sharePill) {
-      if (rooms.length > 0) {
-        sharePill.textContent = rooms.length === 1 ? `공유: ${rooms[0]}` : `공유: ${rooms[0]} +${rooms.length - 1}`;
-        sharePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold border border-emerald-400 bg-emerald-500 text-white transition active:scale-95 max-w-[140px] truncate';
-      } else {
-        sharePill.textContent = '비공개';
-        sharePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold border border-black/15 bg-white/80 text-gray-700 transition active:scale-95 max-w-[140px] truncate';
-      }
-    }
 
     const insertBanner = document.getElementById('photo-insert-guide-bar');
     if (pendingPhotoInsertMode) {
@@ -3421,7 +2723,9 @@
     document.getElementById('quick-add-same-btn').textContent = `리스트 추가 (${getLayoutLabel(lastType)})`;
   }
 
+  // ================= 체크리스트 & 하위 항목 관리 =================
   function handleMainCheckInputKeyDown(e, blockId) {
+    markActiveBlock(blockId);
     if (e.isComposing) return;
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -3437,7 +2741,7 @@
         e.preventDefault();
         block.isPlainMemo = true;
         block.done = false;
-        saveStateToDB(note);
+        saveStateToDB();
         renderEditor();
         requestAnimationFrame(() => {
           const inp = document.querySelector(`[data-block-id="${blockId}"] [data-role="main-title"]`);
@@ -3451,6 +2755,7 @@
   }
 
   function addSubChecklist(blockId, afterSubId = null, inheritPlainMemo = false) {
+    markActiveBlock(blockId);
     const note = notes.find(n => n.id === currentNoteId);
     const block = note?.blocks.find(b => b.id === blockId);
     if (!block) return;
@@ -3470,7 +2775,7 @@
       block.subChecks.push(newItem);
     }
 
-    saveStateToDB(note);
+    saveStateToDB();
     renderEditor();
     requestAnimationFrame(() => {
       const inp = document.querySelector(`[data-sub-id="${newSubId}"] textarea`);
@@ -3479,6 +2784,7 @@
   }
 
   function handleSubCheckKeyDown(e, blockId, subId) {
+    markActiveBlock(blockId);
     if (e.isComposing) return;
     const el = e.currentTarget;
 
@@ -3502,7 +2808,7 @@
       if (!targetSub.isPlainMemo) {
         targetSub.isPlainMemo = true;
         targetSub.done = false;
-        saveStateToDB(note);
+        saveStateToDB();
         renderEditor();
         requestAnimationFrame(() => {
           const sameInp = document.querySelector(`[data-sub-id="${subId}"] textarea`);
@@ -3517,7 +2823,7 @@
       if (el.value === '') {
         const prevSubId = idx > 0 ? block.subChecks[idx - 1].id : null;
         block.subChecks.splice(idx, 1);
-        saveStateToDB(note);
+        saveStateToDB();
         renderEditor();
 
         requestAnimationFrame(() => {
@@ -3539,32 +2845,35 @@
   }
 
   function toggleSubCheck(blockId, subId) {
+    markActiveBlock(blockId);
     const note = notes.find(n => n.id === currentNoteId);
     const block = note?.blocks.find(b => b.id === blockId);
     const sub = block?.subChecks?.find(s => s.id === subId);
     if (sub) {
       sub.done = !sub.done;
-      saveStateToDB(note);
+      saveStateToDB();
       renderEditor();
     }
   }
 
   function updateSubCheckText(blockId, subId, val) {
+    markActiveBlock(blockId);
     const note = notes.find(n => n.id === currentNoteId);
     const block = note?.blocks.find(b => b.id === blockId);
     const sub = block?.subChecks?.find(s => s.id === subId);
     if (sub) {
       sub.text = val;
-      saveStateToDB(note);
+      saveStateToDB();
     }
   }
 
   function deleteSubCheck(blockId, subId) {
+    markActiveBlock(blockId);
     const note = notes.find(n => n.id === currentNoteId);
     const block = note?.blocks.find(b => b.id === blockId);
     if (block && Array.isArray(block.subChecks)) {
       block.subChecks = block.subChecks.filter(s => s.id !== subId);
-      saveStateToDB(note);
+      saveStateToDB();
       renderEditor();
     }
   }
@@ -3578,7 +2887,7 @@
           <div data-sub-id="${sc.id}" class="flex items-start gap-1.5">
             ${sc.isPlainMemo ? '' : `
               <button type="button" onclick="${isPreview ? '' : `toggleSubCheck('${b.id}', '${sc.id}')`}"
-                style="border-color:${theme.checkBorder}; background:${sc.done ? theme.checkDoneBg : 'transparent'}; color:${sc.checkDoneText};"
+                style="border-color:${theme.checkBorder}; background:${sc.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
                 class="w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] shrink-0 mt-1">
                 ${sc.done ? '✓' : ''}
               </button>
@@ -3604,6 +2913,8 @@
     const theme = getContrastTheme(bgStyle, parentBgColor);
     const hasSubChecks = Array.isArray(b.subChecks) && b.subChecks.length > 0;
     const showMemoRow = !hasSubChecks || (b.memo && b.memo.trim().length > 0);
+    const isCurrentActive = !isPreview && activeEditingBlockId === b.id;
+    const activeRingStyle = isCurrentActive ? 'box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.45);' : '';
 
     const dragHandle = isPreview ? '' : `
       <div onpointerdown="startImmediateDrag(event, '${b.id}')" style="color:${theme.subColor};" class="drag-handle" title="위아래로 드래그하여 순서 변경">
@@ -3641,20 +2952,20 @@
 
     const stretchPhotoThumb = (photos) => {
       if (!photos || photos.length === 0) {
-        return `<button onclick="${isPreview ? '' : `triggerPhotoUpload('${b.id}')`}"
+        return `<button onclick="${isPreview ? '' : `markActiveBlock('${b.id}'); triggerPhotoUpload('${b.id}')`}"
           style="border-color:${theme.borderColor}; color:${theme.subColor}; background:${theme.chipBg};"
           class="w-20 min-h-[64px] self-stretch rounded-xl border border-dashed flex flex-col items-center justify-center text-[10px] shrink-0">+ 사진</button>`;
       }
       return `
-        <div class="relative w-20 min-h-[64px] self-stretch shrink-0 cursor-pointer overflow-hidden rounded-xl border border-black/10 flex items-center justify-center" onclick="${isPreview ? '' : `openLightbox('${b.id}', 0)`}">
+        <div class="relative w-20 min-h-[64px] self-stretch shrink-0 cursor-pointer overflow-hidden rounded-xl border border-black/10 flex items-center justify-center" onclick="${isPreview ? '' : `markActiveBlock('${b.id}'); openLightbox('${b.id}', 0)`}">
           <img src="${photos[0]}" onerror="this.style.display='none'" class="w-full h-full object-cover object-center" />
           ${photos.length > 1 ? `<span class="absolute bottom-1 right-1 bg-black/75 text-white text-[10px] font-bold px-1.5 rounded-md">+${photos.length - 1}</span>` : ''}
-          <button onclick="event.stopPropagation(); ${isPreview ? '' : `triggerPhotoUpload('${b.id}')`}" class="absolute top-1 right-1 w-5 h-5 bg-purple-600 text-white rounded-full text-[11px] flex items-center justify-center shadow">+</button>
+          <button onclick="event.stopPropagation(); ${isPreview ? '' : `markActiveBlock('${b.id}'); triggerPhotoUpload('${b.id}')`}" class="absolute top-1 right-1 w-5 h-5 bg-purple-600 text-white rounded-full text-[11px] flex items-center justify-center shadow">+</button>
         </div>
       `;
     };
 
-    const longPressAttr = isPreview ? '' : `onpointerdown="handleCardLongPressDrag(event, '${b.id}')"`;
+    const longPressAttr = isPreview ? '' : `onpointerdown="markActiveBlock('${b.id}'); handleCardLongPressDrag(event, '${b.id}')"`;
     const cardClass = `block-item rounded-2xl px-3 py-2 border transition-transform ${
       isTransparent ? 'shadow-none' : 'shadow-sm'
     }`;
@@ -3670,7 +2981,7 @@
           class="block-item flex items-start gap-1.5 py-0.5 transition-transform">
           ${isEditing ? dragHandle : ''}
           <div class="flex-1 flex flex-col items-start">
-            <div class="single-photo-box relative inline-block rounded-2xl ${isEditing ? 'ring-2 ring-purple-400' : ''}" style="width:${imgW}px; max-width:100%;">
+            <div class="single-photo-box relative inline-block rounded-2xl ${isEditing ? 'ring-2 ring-purple-400' : ''}" style="width:${imgW}px; max-width:100%; ${activeRingStyle}">
               <img src="${src}" onclick="if(!editingSinglePhotoId) openLightbox('${b.id}', 0)"
                 class="w-full h-auto rounded-2xl object-contain object-center shadow-sm cursor-pointer block" />
               ${isEditing ? `
@@ -3693,8 +3004,8 @@
 
     if (b.type === 'plain-text') {
       return `
-        <div data-block-id="${b.id}" ${longPressAttr}
-          class="block-item flex items-start gap-1 py-0.5 transition-transform">
+        <div data-block-id="${b.id}" ${longPressAttr} style="${activeRingStyle}"
+          class="block-item flex items-start gap-1 py-0.5 rounded-xl transition-transform">
           ${dragHandle}
           <textarea rows="1" placeholder="메모를 입력하세요."
             oninput="updateBlockField('${b.id}','memo',this.value); autoResizeSheetLine(this)"
@@ -3708,7 +3019,7 @@
     if (b.type === 'photo-only') {
       const photos = b.photos || [];
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor};" class="${cardClass} flex items-center gap-2">
+        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}" class="${cardClass} flex items-center gap-2">
           ${dragHandle}
           <div class="flex-1 flex gap-2.5 overflow-x-auto no-scrollbar py-1">
             ${photos.length === 0 ? `
@@ -3734,12 +3045,12 @@
 
     if (b.type === 'split-slim') {
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor};"
+        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}"
           class="block-item rounded-xl px-2.5 py-2 border ${isTransparent ? 'shadow-none' : 'shadow-sm'} flex items-start gap-1.5 transition-transform">
           <div class="pt-1 shrink-0">${dragHandle}</div>
           <div class="flex-1 min-w-0 flex items-start gap-1.5">
             <button onclick="${isPreview ? '' : `toggleBlockDone('${b.id}')`}"
-              style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${b.checkDoneText};"
+              style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
               class="w-4 h-4 rounded border-2 flex items-center justify-center text-[10px] shrink-0 mt-1.5">
               ${b.done ? '✓' : ''}
             </button>
@@ -3751,7 +3062,7 @@
           <div style="background:${theme.borderColor};" class="w-[1px] self-stretch shrink-0 mx-0.5"></div>
           <div class="flex-1 min-w-0 flex items-start gap-1.5">
             <button onclick="${isPreview ? '' : `toggleBlockSecondDone('${b.id}')`}"
-              style="border-color:${theme.checkBorder}; background:${b.done2 ? theme.checkDoneBg : 'transparent'}; color:${b.checkDoneText};"
+              style="border-color:${theme.checkBorder}; background:${b.done2 ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
               class="w-4 h-4 rounded border-2 flex items-center justify-center text-[10px] shrink-0 mt-1.5">
               ${b.done2 ? '✓' : ''}
             </button>
@@ -3767,7 +3078,7 @@
 
     if (b.type === 'left-photo') {
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor};" class="${cardClass}">
+        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}" class="${cardClass}">
           <div class="flex items-stretch gap-2">
             <div class="flex items-start gap-1.5 pt-0.5 shrink-0">
               ${dragHandle}
@@ -3804,7 +3115,7 @@
 
     if (b.type === 'right-photo') {
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor};" class="${cardClass}">
+        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}" class="${cardClass}">
           <div class="flex items-stretch gap-2">
             <div class="flex items-start gap-1.5 pt-0.5 shrink-0">
               ${dragHandle}
@@ -3842,7 +3153,7 @@
     if (b.type === 'top-photo') {
       const photos = b.photos || [];
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor};" class="${cardClass}">
+        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}" class="${cardClass}">
           <div class="flex items-start gap-2 mb-1.5">
             ${dragHandle}
             ${checkBtn}
@@ -3891,7 +3202,7 @@
 
     if (b.type === 'memo') {
       return `
-        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor};" class="${cardClass} flex items-start gap-2">
+        <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}" class="${cardClass} flex items-start gap-2">
           ${dragHandle}
           ${checkBtn}
           <div class="flex-1 min-w-0">
@@ -3917,13 +3228,13 @@
     }
 
     return `
-      <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor};"
+      <div data-block-id="${b.id}" ${longPressAttr} style="background-color:${bgStyle}; border-color:${theme.borderColor}; ${activeRingStyle}"
         class="block-item rounded-xl px-3 py-1.5 border ${isTransparent ? 'shadow-none' : 'shadow-sm'} transition-transform">
         <div class="flex items-start gap-2">
           <div class="pt-0.5 shrink-0">${dragHandle}</div>
           ${b.isPlainMemo ? '' : `
             <button onclick="${isPreview ? '' : `toggleBlockDone('${b.id}')`}"
-              style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${b.checkDoneText};"
+              style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
               class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 mt-1.5">
               ${b.done ? '✓' : ''}
             </button>
@@ -3942,24 +3253,27 @@
   }
 
   function toggleBlockSecondDone(blockId) {
+    markActiveBlock(blockId);
     const note = notes.find(n => n.id === currentNoteId);
     const block = note?.blocks.find(b => b.id === blockId);
     if (block) {
       block.done2 = !block.done2;
-      saveStateToDB(note);
+      saveStateToDB();
       renderEditor();
     }
   }
 
-  // ================= 에디터 내 블록 드래그 순서 변경 =================
+  // ================= 에디터 내 블록 드래그 순서 변경 + 자동 스크롤 연동 =================
   function startImmediateDrag(e, blockId) {
     e.stopPropagation();
+    markActiveBlock(blockId);
     const cardEl = e.currentTarget.closest('.block-item');
     if (!cardEl) return;
     activateDrag(e, blockId, cardEl);
   }
 
   function handleCardLongPressDrag(e, blockId) {
+    markActiveBlock(blockId);
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON' || e.target.tagName === 'IMG') {
       return;
     }
@@ -4059,7 +3373,7 @@
           completedSortMode = 'stay';
         }
         note.blocks = reordered;
-        saveStateToDB(note);
+        saveStateToDB();
         renderEditor();
       }
     }
@@ -4082,8 +3396,11 @@
 
     const [removed] = note.blocks.splice(idx, 1);
     if (editingSinglePhotoId === blockId) editingSinglePhotoId = null;
+    if (activeEditingBlockId === blockId) {
+      activeEditingBlockId = note.blocks[idx]?.id || note.blocks[idx - 1]?.id || null;
+    }
     lastDeletedBlockInfo = { noteId: note.id, index: idx, block: removed };
-    saveStateToDB(note);
+    saveStateToDB();
     renderEditor();
 
     const toast = document.getElementById('undo-toast');
@@ -4100,7 +3417,8 @@
     const note = notes.find(n => n.id === lastDeletedBlockInfo.noteId);
     if (note) {
       note.blocks.splice(lastDeletedBlockInfo.index, 0, lastDeletedBlockInfo.block);
-      saveStateToDB(note);
+      activeEditingBlockId = lastDeletedBlockInfo.block.id;
+      saveStateToDB();
       renderEditor();
     }
     lastDeletedBlockInfo = null;
@@ -4111,26 +3429,28 @@
     const note = notes.find(n => n.id === currentNoteId);
     if (note) {
       note.title = val;
-      saveStateToDB(note);
+      saveStateToDB();
     }
   }
 
   function toggleBlockDone(blockId) {
+    markActiveBlock(blockId);
     const note = notes.find(n => n.id === currentNoteId);
     const block = note?.blocks.find(b => b.id === blockId);
     if (block) {
       block.done = !block.done;
-      saveStateToDB(note);
+      saveStateToDB();
       renderEditor();
     }
   }
 
   function updateBlockField(blockId, field, val) {
+    markActiveBlock(blockId);
     const note = notes.find(n => n.id === currentNoteId);
     const block = note?.blocks.find(b => b.id === blockId);
     if (block) {
       block[field] = val;
-      saveStateToDB(note);
+      saveStateToDB();
     }
   }
 
@@ -4235,20 +3555,16 @@
 
   function confirmCreateNote() {
     const newId = 'n' + Date.now();
-    const parentFolder = activeFolderId ? notes.find(n => n.id === activeFolderId) : null;
-    const inheritedRooms = parentFolder ? [...getNoteSharedRooms(parentFolder)] : [];
-
-    const newNote = {
+    const firstBlockId = 'b' + Date.now();
+    notes.push({
       id: newId,
       title: '',
       parentId: activeFolderId || null,
-      sharedRooms: inheritedRooms,
-      updatedAt: Date.now(),
       bgColor: draftColor,
       paper: draftPaper,
       blocks: [
         {
-          id: 'b' + Date.now(),
+          id: firstBlockId,
           type: draftLayout,
           done: false,
           done2: false,
@@ -4261,27 +3577,43 @@
           subChecks: []
         }
       ]
-    };
-    notes.push(newNote);
-    saveStateToDB(newNote, inheritedRooms);
+    });
+    activeEditingBlockId = firstBlockId;
+    saveStateToDB();
     closeCreateSheet();
     openNote(newId, true);
   }
 
-  // ================= 에디터 내 새로운 리스트 추가 모달 =================
+  // ================= 1번: 현재 사용·편집 중인 리스트 바로 아래에 새 리스트 추가 =================
+  function getAnchorBlockForInsert(note) {
+    if (!note || !note.blocks.length) return null;
+    if (activeEditingBlockId) {
+      const found = note.blocks.find(b => b.id === activeEditingBlockId);
+      if (found) return found;
+    }
+    return note.blocks[note.blocks.length - 1];
+  }
+
   function addSameAsLastBlock() {
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
-    const lastBlock = [...note.blocks].reverse().find(b => b.type !== 'single-photo');
-    const lastType = lastBlock ? lastBlock.type : draftLayout;
-    const lastBg = lastBlock ? lastBlock.cardBg : draftBlockColor;
-    addBlockWithType(lastType, 0, lastBg);
+    const anchorBlock = getAnchorBlockForInsert(note);
+    const targetType = (anchorBlock && anchorBlock.type !== 'single-photo') ? anchorBlock.type : draftLayout;
+    const targetBg = (anchorBlock && anchorBlock.type !== 'single-photo') ? anchorBlock.cardBg : draftBlockColor;
+    addBlockWithType(targetType, 0, targetBg);
   }
 
   function openAddBlockModal() {
     const note = notes.find(n => n.id === currentNoteId);
-    const lastBlock = [...(note?.blocks || [])].reverse().find(b => b.type !== 'single-photo');
-    modalNewBlockColor = lastBlock && lastBlock.cardBg !== 'transparent' ? lastBlock.cardBg : 'rgba(255,255,255,0.95)';
+    const anchorBlock = getAnchorBlockForInsert(note);
+    modalNewBlockColor = anchorBlock && anchorBlock.cardBg !== 'transparent' ? anchorBlock.cardBg : 'rgba(255,255,255,0.95)';
+
+    const hintEl = document.getElementById('insert-position-hint');
+    if (hintEl && anchorBlock) {
+      const idx = note.blocks.findIndex(b => b.id === anchorBlock.id);
+      hintEl.textContent = `현재 사용 중인 ${idx + 1}번째 리스트 바로 아래에 추가됩니다.`;
+    }
+
     document.getElementById('add-block-modal').classList.remove('hidden');
     renderModalLayouts();
   }
@@ -4312,8 +3644,10 @@
   function addBlockWithType(type, pageIdx, cardBg = 'rgba(255,255,255,0.95)') {
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
-    note.blocks.push({
-      id: 'b' + Date.now(),
+
+    const newBlockId = 'b' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    const newBlock = {
+      id: newBlockId,
       type,
       done: false,
       done2: false,
@@ -4324,10 +3658,35 @@
       cardBg: type === 'plain-text' ? 'transparent' : cardBg,
       photos: [],
       subChecks: []
-    });
-    saveStateToDB(note);
+    };
+
+    const anchorIdx = activeEditingBlockId
+      ? note.blocks.findIndex(b => b.id === activeEditingBlockId)
+      : -1;
+
+    if (anchorIdx !== -1) {
+      // 현재 사용·편집 중인 리스트 바로 아래에 삽입
+      note.blocks.splice(anchorIdx + 1, 0, newBlock);
+      if (completedSortMode === 'bottom') {
+        completedSortMode = 'stay';
+      }
+    } else {
+      note.blocks.push(newBlock);
+    }
+
+    activeEditingBlockId = newBlockId;
+    saveStateToDB();
     closeAddBlockModal();
     renderEditor();
+
+    requestAnimationFrame(() => {
+      const createdEl = document.querySelector(`[data-block-id="${newBlockId}"]`);
+      if (createdEl) {
+        createdEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const focusTarget = createdEl.querySelector('textarea');
+        if (focusTarget) focusTarget.focus();
+      }
+    });
   }
 
   // ================= 기존 파일 선택형 연결 모달 =================
@@ -4370,17 +3729,12 @@
 
   function toggleFileLink(targetId) {
     const target = notes.find(n => n.id === targetId);
-    const rootFolder = notes.find(n => n.id === linkingRootId);
     if (!target || !linkingRootId) return;
     target.parentId = target.parentId === linkingRootId ? null : linkingRootId;
-    const rootRooms = rootFolder ? getNoteSharedRooms(rootFolder) : [];
     if (target.parentId) {
-      if (rootRooms.length > 0) {
-        target.sharedRooms = Array.from(new Set([...getNoteSharedRooms(target), ...rootRooms]));
-      }
       recentTabIds = recentTabIds.filter(id => id !== target.id);
     }
-    saveStateToDB(target, rootRooms);
+    saveStateToDB();
     renderLinkModalList();
     if (!document.getElementById('editor-view').classList.contains('hidden')) {
       renderEditor();
@@ -4395,7 +3749,7 @@
     }
   }
 
-  // ================= 사진 첨부 & 라이트박스 =================
+  // ================= 사진 첨부 및 라이트박스 =================
   function triggerPhotoUpload(blockId) {
     uploadingBlockId = blockId;
     document.getElementById('hidden-file-input').click();
@@ -4407,7 +3761,7 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 900;
+          const maxDim = 1400;
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
@@ -4424,7 +3778,7 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.78));
+          resolve(canvas.toDataURL('image/jpeg', 0.85));
         };
         img.onerror = () => resolve(ev.target.result);
         img.src = ev.target.result;
@@ -4444,7 +3798,8 @@
       const persistedDataUrl = await compressAndPersistImage(file);
       block.photos.push(persistedDataUrl);
     }
-    saveStateToDB(note);
+    activeEditingBlockId = block.id;
+    saveStateToDB();
     renderEditor();
     e.target.value = '';
   }
@@ -4496,7 +3851,7 @@
     if (!block || !block.photos.length) return;
     block.photos.splice(lightboxIndex, 1);
     lightboxZoom = 1;
-    saveStateToDB(note);
+    saveStateToDB();
     renderEditor();
     if (block.photos.length === 0) {
       closeLightbox();
@@ -4528,48 +3883,39 @@
     document.getElementById('lightbox-modal').classList.add('hidden');
   }
 
-  // 앱 실행 시 로컬 보관함 복원 후 서버 데이터를 먼저 안전 병합한 뒤에야 쓰기 잠금 해제
+  // 앱 실행 시 저장된 데이터 및 공유방/개인 공간 복원
   (async function bootstrapApp() {
-    loadSyncMeta();
+    loadProfilesMeta();
     await openAppDB();
 
-    const saved = await loadLocalVault();
-    if (saved && Array.isArray(saved.notes) && saved.notes.length > 0) {
+    // URL 쿼리(?room=...)로 전달된 고유 방 ID가 있으면 우선 연결
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const queryRoomId = (params.get('room') || '').trim();
+      if (queryRoomId) {
+        const known = savedShareRooms.find(r => r.roomId === queryRoomId);
+        activeShareRoom = known || { roomId: queryRoomId, roomTitle: `공유방 (${queryRoomId.slice(-6)})`, createdAt: Date.now() };
+        saveProfilesMeta();
+      }
+    } catch (_) {}
+
+    const scopeKey = getStorageScopeKey();
+    const saved = await loadStateFromDB(scopeKey);
+    if (saved && Array.isArray(saved.notes)) {
       notes = saved.notes;
       trashedNotes = saved.trashedNotes || [];
       recentTabIds = saved.recentTabIds || [];
       if (saved.baseBgColors) baseBgColors = saved.baseBgColors;
       if (saved.baseBlockColors) baseBlockColors = saved.baseBlockColors;
       if (saved.cpRecentColors) cpRecentColors = saved.cpRecentColors;
-      if (Array.isArray(saved.joinedSharedRooms) && joinedSharedRooms.length === 0) {
-        joinedSharedRooms = saved.joinedSharedRooms;
-        saveSyncMeta();
-      }
-      repairOrphanNotes();
     } else {
       notes = getInitialGuideNotes();
+      if (activeShareRoom) notes[0].title = activeShareRoom.roomTitle;
       trashedNotes = [];
-      recentTabIds = ['guide_note_1'];
-      saveLocalVault();
+      recentTabIds = [notes[0].id];
+      saveStateToDB();
     }
-
-    renderHome();
-
-    if (getCleanFirebaseUrl()) {
-      if (personalVaultCode) {
-        const cloudVault = await fetchSafePersonalVault(personalVaultCode);
-        if (cloudVault) mergeIncomingVaultNotes(cloudVault);
-      }
-      for (const roomName of joinedSharedRooms) {
-        const rData = await fetchSafeRoom(roomName);
-        if (rData) mergeIncomingRoomNotes(roomName, rData);
-      }
-      isInitialCloudHydrated = true;
-      rebuildAllCloudListeners();
-    } else {
-      isInitialCloudHydrated = true;
-    }
-
+    activeEditingBlockId = notes[0]?.blocks?.[0]?.id || null;
     renderHome();
   })();
 </script>
