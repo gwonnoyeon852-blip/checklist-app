@@ -87,7 +87,7 @@
 
     .mini-popover {
       position: fixed;
-      width: 120px;
+      width: 160px;
       background: #ffffff;
       border: 1px solid rgba(0, 0, 0, 0.12);
       border-radius: 14px;
@@ -256,8 +256,9 @@
     <header class="px-4 pt-4 pb-3 flex justify-between items-center shrink-0 bg-[#f5f6f8] gap-2">
       <div class="flex items-center gap-2 min-w-0 flex-1">
         <button id="home-back-btn" onclick="exitFolder()" class="hidden w-9 h-9 rounded-xl bg-white border border-gray-200 shadow-sm flex items-center justify-center text-base font-bold text-gray-800 active:scale-95 shrink-0">←</button>
-        <div id="home-title-area" class="flex items-center min-w-0">
-          <button id="space-switch-btn" onclick="openSpaceModal()" class="px-3 py-1.5 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-sm font-bold truncate max-w-[200px] active:scale-95">공유방</button>
+        <div id="home-title-area" class="flex items-baseline min-w-0 flex-1">
+          <button id="space-name-btn" onclick="openSpaceModal()" class="bg-transparent text-lg font-bold text-gray-900 truncate max-w-[170px] active:opacity-70"></button>
+          <button id="space-switch-btn" onclick="openSpaceModal()" class="ml-1.5 px-2 py-0.5 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-[10px] font-bold shrink-0 active:scale-95"></button>
         </div>
         <input id="folder-title-input" type="text" placeholder="묶음 제목 입력..."
           oninput="updateFolderTitle(this.value)"
@@ -279,7 +280,7 @@
       <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="copyInviteLink()" class="px-2 py-1 rounded-lg bg-white text-purple-950 text-[11px] border border-purple-200">링크 복사</button>
         <button id="share-send-btn" onclick="sendInviteLink()" class="hidden px-2 py-1 rounded-lg bg-white text-purple-950 text-[11px] border border-purple-200">전송</button>
-        <button onclick="leaveActiveRoom()" class="px-2 py-1 rounded-lg bg-purple-900 text-white text-[11px]">나가기</button>
+        <button onclick="goPersonalSpace()" class="px-2 py-1 rounded-lg bg-purple-900 text-white text-[11px]">공유 끄기</button>
       </div>
     </div>
 
@@ -504,6 +505,50 @@
     </div>
   </div>
 
+  <div id="send-space-modal" class="hidden fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-5" onclick="closeSendSpaceModal(event)">
+    <div class="w-full max-w-[340px] bg-white rounded-3xl p-5 shadow-2xl max-h-[85dvh] overflow-y-auto no-scrollbar" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-gray-900 mb-0.5">다른 공간으로 보내기</h3>
+          <p id="send-space-note-name" class="text-[11px] text-gray-500 font-semibold truncate"></p>
+        </div>
+        <button type="button" onclick="closeSendSpaceModal()" title="닫기"
+          class="w-7 h-7 rounded-lg bg-gray-100 text-xs font-bold text-gray-700 flex items-center justify-center shrink-0 active:scale-95">✕</button>
+      </div>
+
+            <div id="send-space-list" class="space-y-1 mb-4"></div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="send-exec-copy" onclick="execSend('copy')"
+          class="py-2.5 rounded-xl bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-xs font-bold active:scale-95">복사</button>
+        <button type="button" id="send-exec-move" onclick="execSend('move')"
+          class="py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold active:scale-95">이동</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="delete-profile-modal" class="hidden fixed inset-0 bg-black/50 z-[70] flex items-center justify-center p-5" onclick="closeDeleteProfileModal(event)">
+    <div class="w-full max-w-[320px] bg-white rounded-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
+      <h3 class="text-base font-bold text-gray-900 mb-1">정말로 이 방을 삭제하겠습니까?</h3>
+      <p id="delete-profile-desc" class="text-xs text-gray-500 mb-4"></p>
+      <div class="flex flex-col gap-2">
+        <button onclick="confirmDeleteProfile()" class="py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold active:scale-95">삭제하기</button>
+        <button onclick="closeDeleteProfileModal()" class="py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold active:scale-95">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="leave-room-modal" class="hidden fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-5" onclick="closeLeaveModal(event)">
+    <div class="w-full max-w-[320px] bg-white rounded-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
+      <h3 class="text-base font-bold text-gray-900 mb-1">정말로 이 방을 나가겠습니까?</h3>
+      <p id="leave-room-desc" class="text-xs text-gray-500 mb-4"></p>
+      <div class="flex flex-col gap-2">
+        <button onclick="confirmLeaveRoom(false)" class="py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold active:scale-95">나가기</button>
+        <button onclick="closeLeaveModal()" class="py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold active:scale-95">취소</button>
+      </div>
+    </div>
+  </div>
+
   <div id="custom-color-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-5" onclick="closeCustomColorModal(event)">
     <div class="w-full max-w-[360px] bg-white rounded-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
       <div id="cp-sv-panel" class="sv-panel mb-4" style="background-color: #ff0000;">
@@ -548,11 +593,12 @@
 
   <div id="card-popover-backdrop" class="hidden fixed inset-0 z-40" onclick="closeCardPopover()">
     <div id="card-mini-popover" class="mini-popover" onclick="event.stopPropagation()">
-      <button type="button" onclick="duplicateTargetNote()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800">복사</button>
-      <button type="button" onclick="exportNoteAsJPG()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800">JPG 변환</button>
-      <button type="button" onclick="exportNoteAsPDF()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800">PDF 변환</button>
+      <button type="button" onclick="duplicateTargetNote()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800 whitespace-nowrap">복사</button>
+      <button type="button" onclick="openSendSpaceModal()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800 whitespace-nowrap">다른 공간으로 보내기</button>
+      <button type="button" onclick="exportNoteAsJPG()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800 whitespace-nowrap">JPG 변환</button>
+      <button type="button" onclick="exportNoteAsPDF()" class="w-full py-2 px-3 rounded-lg hover:bg-[#F5F3FF] text-left text-xs font-bold text-gray-800 whitespace-nowrap">PDF 변환</button>
       <div class="my-1 border-t border-gray-100"></div>
-      <button type="button" onclick="moveTargetNoteToTrash()" class="w-full py-2 px-3 rounded-lg hover:bg-red-50 text-left text-xs font-bold text-red-600">삭제</button>
+      <button type="button" onclick="moveTargetNoteToTrash()" class="w-full py-2 px-3 rounded-lg hover:bg-red-50 text-left text-xs font-bold text-red-600 whitespace-nowrap">삭제</button>
     </div>
   </div>
 
@@ -786,6 +832,14 @@
     });
   }
 
+  // 다른 공간(현재 열려 있지 않은 공간)의 데이터를 이 기기에 저장
+  function writeScopeLocal(scopeKey, payload) {
+    if (dbInstance) {
+      try { dbInstance.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(payload, scopeKey); } catch (_) {}
+    }
+    try { localStorage.setItem(`postit_backup_${scopeKey}`, JSON.stringify(payload)); } catch (_) {}
+  }
+
   // ================= 외부(공유/백업) 데이터 안전 정리 =================
   const SAFE_ID = /^[\w-]+$/;
   const SAFE_COLOR = /^(#[0-9a-fA-F]{3,8}|transparent|rgba?\([\d.,\s]+\))$/;
@@ -825,11 +879,13 @@
   async function pushRoom() {
     if (!SYNC_URL || !activeShareRoom) return;
     if (!localRev) localRev = Date.now();
+    const room = activeShareRoom;
     try {
-      await fetch(syncUrl(activeShareRoom.roomId), {
+      const res = await fetch(syncUrl(room.roomId), {
         method: 'PUT',
-        body: JSON.stringify({ title: activeShareRoom.roomTitle, rev: localRev, data: JSON.stringify({ notes, trashedNotes }) })
+        body: JSON.stringify({ title: room.roomTitle, rev: localRev, data: JSON.stringify({ notes, trashedNotes }) })
       });
+      if (res.ok) markSynced(room.roomId);
     } catch (_) {}
   }
 
@@ -861,7 +917,12 @@
 
     const roomId = activeShareRoom.roomId;
     const remote = await pullRoom();
+    if (remote === null && activeShareRoom && activeShareRoom.roomId === roomId && activeShareRoom.synced) {
+      handleRoomDeleted(roomId);
+      return;
+    }
     if (!remote || !remote.data || !activeShareRoom || activeShareRoom.roomId !== roomId || pushTimer || isSwitching) return;
+    markSynced(roomId);
     if (Number(remote.rev) <= localRev) return;
     try { applyRemote(remote); } catch (_) { return; }
     saveStateToDB(true);
@@ -893,18 +954,28 @@
       if (loaded.baseBlockColors) baseBlockColors = loaded.baseBlockColors;
       if (loaded.cpRecentColors) cpRecentColors = loaded.cpRecentColors;
     } else {
-      notes = getInitialGuideNotes();
-      if (activeShareRoom) notes[0].title = activeShareRoom.roomTitle;
+      const blank = activeShareRoom || currentProfileId !== 'user_default';
+      notes = blank ? [] : getInitialGuideNotes();
       trashedNotes = [];
-      recentTabIds = [notes[0].id];
+      recentTabIds = notes[0] ? [notes[0].id] : [];
       localRev = 0;
     }
 
     if (activeShareRoom && SYNC_URL) {
       const remote = await pullRoom();
       if (remote === null) {
-        pushRoom();
+        if (activeShareRoom.owner) {
+          pushRoom();
+        } else {
+          const gone = activeShareRoom;
+          wipeRoomLocal(gone.roomId);
+          activeShareRoom = null;
+          saveProfilesMeta();
+          alert(`'${gone.roomTitle}' 방을 찾을 수 없거나 삭제되었습니다.`);
+          return loadScope();
+        }
       } else if (remote && remote.data) {
+        markSynced(activeShareRoom.roomId);
         if (Number(remote.rev) > localRev) {
           try { applyRemote(remote); } catch (_) {}
         } else if (Number(remote.rev) < localRev) {
@@ -967,13 +1038,17 @@
   }
 
   function renderSpaceList() {
-    const rowCls = (cur) => `p-3 rounded-xl border flex justify-between items-center gap-2 cursor-pointer ${
+    const rowCls = (cur) => `px-3 py-1.5 rounded-xl border flex justify-between items-center gap-2 cursor-pointer ${
       cur ? 'border-purple-400 bg-[#EDE9FE] text-purple-950' : 'border-gray-200 bg-gray-50 text-gray-800'}`;
 
     $('personal-list').innerHTML = profiles.map(p => `
       <div onclick="enterProfile('${p.id}')" class="${rowCls(!activeShareRoom && p.id === currentProfileId)}">
         <span class="text-xs font-bold truncate">${esc(p.name)}</span>
-        <span class="text-[11px] font-bold shrink-0">${!activeShareRoom && p.id === currentProfileId ? '현재' : ''}</span>
+        <span class="flex items-center gap-2 shrink-0">
+          ${!activeShareRoom && p.id === currentProfileId ? '<span class="text-[11px] font-bold">현재</span>' : ''}
+          ${profiles.length > 1 ? `<button type="button" onclick="askDeleteProfile(event, '${p.id}')" title="개인방 삭제"
+            class="w-6 h-6 text-gray-400 text-base font-bold flex items-center justify-center">×</button>` : ''}
+        </span>
       </div>
     `).join('');
 
@@ -986,12 +1061,51 @@
             <span class="text-xs font-bold truncate">${esc(r.roomTitle)}</span>
             <span class="flex items-center gap-2 shrink-0">
               ${cur ? '<span class="text-[11px] font-bold">현재</span>' : ''}
-              <button type="button" onclick="removeSavedRoom(event, '${r.roomId}')" title="공유방 나가기"
-                class="w-6 h-6 rounded-full bg-white border border-gray-200 text-gray-500 text-xs font-bold flex items-center justify-center">×</button>
+              <button type="button" onclick="askLeaveRoom(event, '${r.roomId}')" title="공유방 나가기"
+                class="w-6 h-6 text-gray-400 text-base font-bold flex items-center justify-center">×</button>
             </span>
           </div>
         `;
       }).join('');
+  }
+
+  let deleteProfileTargetId = null;
+
+  function askDeleteProfile(e, id) {
+    if (e) e.stopPropagation();
+    const p = profiles.find(x => x.id === id);
+    if (!p || profiles.length <= 1) return;
+    deleteProfileTargetId = id;
+    $('delete-profile-desc').textContent =
+      `'${p.name}' 개인방과 그 안의 모든 노트·휴지통 내용이 영구 삭제되며, 삭제 후에는 되돌릴 수 없습니다.`;
+    $('delete-profile-modal').classList.remove('hidden');
+  }
+
+  function closeDeleteProfileModal(e) {
+    if (!e || e.target.id === 'delete-profile-modal') $('delete-profile-modal').classList.add('hidden');
+  }
+
+  async function confirmDeleteProfile() {
+    const id = deleteProfileTargetId;
+    closeDeleteProfileModal();
+    if (!id || profiles.length <= 1 || isSwitching) return;
+
+    profiles = profiles.filter(p => p.id !== id);
+    try { localStorage.removeItem(`postit_backup_${id}`); } catch (_) {}
+    if (dbInstance) { try { dbInstance.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(id); } catch (_) {} }
+
+    if (currentProfileId === id) {
+      currentProfileId = profiles[0].id;
+      saveProfilesMeta();
+      if (!activeShareRoom) {
+        activeFolderId = null;
+        await loadScope();
+        renderHome();
+      }
+    }
+    saveProfilesMeta();
+    deleteProfileTargetId = null;
+    renderSpaceList();
   }
 
   async function enterProfile(id) {
@@ -1026,15 +1140,14 @@
     try {
       if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; await pushRoom(); }
       saveStateToDB(true);
-      const room = { roomId: generateUniqueRoomId(), roomTitle, createdAt: Date.now() };
+      const room = { roomId: generateUniqueRoomId(), roomTitle, createdAt: Date.now(), owner: true };
       savedShareRooms.push(room);
       activeShareRoom = room;
       saveProfilesMeta();
 
-      notes = getInitialGuideNotes();
-      notes[0].title = roomTitle;
+      notes = [];
       trashedNotes = [];
-      recentTabIds = [notes[0].id];
+      recentTabIds = [];
       activeFolderId = null;
       localRev = Date.now();
       saveStateToDB(true);
@@ -1098,35 +1211,76 @@
     } catch (_) {}
   }
 
-  function leaveActiveRoom() {
-    if (activeShareRoom) removeSavedRoom(null, activeShareRoom.roomId);
+  function goPersonalSpace() {
+    if (activeShareRoom) switchSpace({ type: 'profile', id: currentProfileId });
   }
 
-  // 공유방에서 완전히 나가고 목록·이 기기의 저장 데이터를 삭제
-  async function removeSavedRoom(e, roomId) {
+  let leaveTargetId = null;
+
+  function askLeaveRoom(e, roomId) {
     if (e) e.stopPropagation();
     const room = savedShareRooms.find(r => r.roomId === roomId);
+    if (!room) return;
+    leaveTargetId = roomId;
+    $('leave-room-desc').textContent =
+      `'${room.roomTitle}' 공유방에서 완전히 나가고, 이 기기에 저장된 방 내용이 삭제됩니다.`;
+    $('leave-room-modal').classList.remove('hidden');
+  }
+
+  function closeLeaveModal(e) {
+    if (!e || e.target.id === 'leave-room-modal') $('leave-room-modal').classList.add('hidden');
+  }
+
+  async function confirmLeaveRoom(deleteForAll) {
+    const id = leaveTargetId;
+    closeLeaveModal();
+    if (id) await removeSavedRoom(id, deleteForAll ? 'delete' : 'leave');
+  }
+
+  // mode: 'leave'(나만 나가기) / 'delete'(방장이 방 삭제) / 'gone'(방이 이미 사라짐)
+  async function removeSavedRoom(roomId, mode = 'leave') {
+    const room = savedShareRooms.find(r => r.roomId === roomId);
     if (!room || isSwitching) return;
-    if (!confirm(`'${room.roomTitle}' 공유방에서 나갈까요?\n이 기기의 방 목록과 저장된 내용이 삭제됩니다.`)) return;
 
     const wasActive = activeShareRoom?.roomId === roomId;
-    if (wasActive && pushTimer) { clearTimeout(pushTimer); pushTimer = null; await pushRoom(); }
+    if (wasActive && pushTimer) {
+      clearTimeout(pushTimer);
+      pushTimer = null;
+      if (mode === 'leave') await pushRoom();
+    }
+    if (mode === 'delete' && SYNC_URL) {
+      try { await fetch(syncUrl(roomId), { method: 'DELETE' }); } catch (_) {}
+    }
 
-    savedShareRooms = savedShareRooms.filter(r => r.roomId !== roomId);
-    const key = `room_${roomId}`;
-    try { localStorage.removeItem(`postit_backup_${key}`); } catch (_) {}
-    if (dbInstance) { try { dbInstance.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(key); } catch (_) {} }
-
+    wipeRoomLocal(roomId);
     if (wasActive) {
       activeShareRoom = null;
       activeFolderId = null;
       saveProfilesMeta();
       await loadScope();
       renderHome();
-    } else {
-      saveProfilesMeta();
     }
     if (!$('space-modal').classList.contains('hidden')) renderSpaceList();
+  }
+
+  function wipeRoomLocal(roomId) {
+    savedShareRooms = savedShareRooms.filter(r => r.roomId !== roomId);
+    saveProfilesMeta();
+    const key = `room_${roomId}`;
+    try { localStorage.removeItem(`postit_backup_${key}`); } catch (_) {}
+    if (dbInstance) { try { dbInstance.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(key); } catch (_) {} }
+  }
+
+  function markSynced(roomId) {
+    const room = savedShareRooms.find(r => r.roomId === roomId);
+    if (room && !room.synced) { room.synced = true; saveProfilesMeta(); }
+  }
+
+  async function handleRoomDeleted(roomId) {
+    if (isSwitching) return;
+    const title = savedShareRooms.find(r => r.roomId === roomId)?.roomTitle || '공유방';
+    alert(`'${title}' 방이 삭제되었습니다.`);
+    await removeSavedRoom(roomId, 'gone');
   }
 
   // ================= 개인방 백업 (JSON) =================
@@ -1725,7 +1879,8 @@
   // ================= 홈 화면 렌더링 =================
   function renderHome() {
     const activeProfile = profiles.find(p => p.id === currentProfileId);
-    $('space-switch-btn').textContent = (activeShareRoom ? activeShareRoom.roomTitle : (activeProfile?.name || '내 공간')) + ' ▾';
+    $('space-name-btn').textContent = activeShareRoom ? activeShareRoom.roomTitle : (activeProfile?.name || '내 공간');
+    $('space-switch-btn').textContent = (activeShareRoom ? '공유방' : '개인방') + ' ▾';
 
     const roomBanner = $('shared-room-banner');
     if (activeShareRoom) {
@@ -1775,7 +1930,7 @@
       const cornerMoreBtn = `
         <button type="button"
           onclick="event.stopPropagation(); openCardPopover(event, '${note.id}')"
-          title="복사 · 변환 · 삭제"
+          title="복사 · 보내기 · 변환 · 삭제"
           class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-lg flex flex-col items-center justify-center gap-[2.5px] text-gray-400 hover:text-gray-600 active:bg-black/10 z-20">
           <span class="w-[3px] h-[3px] rounded-full bg-current"></span>
           <span class="w-[3px] h-[3px] rounded-full bg-current"></span>
@@ -2162,7 +2317,7 @@
     const pop = $('card-mini-popover');
     $('card-popover-backdrop').classList.remove('hidden');
 
-    const popW = 120;
+    const popW = 160;
     let left = btnRect.right - popW;
     if (left < 12) left = 12;
     if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
@@ -2177,10 +2332,15 @@
   function duplicateTargetNote() {
     const origin = notes.find(n => n.id === actionTargetNoteId);
     if (!origin) return;
+
+    // 묶음(파일)의 첫 번째(대표) 노트를 복사하면 복사본도 같은 묶음 안으로 들어간다
+    const isGroupRoot = !origin.parentId && notes.some(n => n.parentId === origin.id);
+    const copyParentId = origin.parentId || (isGroupRoot ? origin.id : null);
+
     notes.push({
       id: 'n' + Date.now(),
       title: `${origin.title || '노트'} (복사본)`,
-      parentId: origin.parentId,
+      parentId: copyParentId,
       bgColor: origin.bgColor,
       paper: origin.paper,
       blocks: origin.blocks.map((b, i) => ({
@@ -2205,6 +2365,191 @@
     saveStateToDB();
     closeCardPopover();
     renderHome();
+  }
+
+  // ================= 다른 공간으로 보내기 (복사 / 이동) =================
+  let sendMode = 'copy';
+  let sendTargetNoteId = null;
+  let isSendingNote = false;
+
+  let sendSelected = []; // [{ type, id }, ...] 여러 공간 선택 가능
+
+  function openSendSpaceModal() {
+    if (!actionTargetNoteId) return;
+    const note = notes.find(n => n.id === actionTargetNoteId);
+    if (!note) return;
+    sendTargetNoteId = actionTargetNoteId;
+    sendSelected = [];
+    closeCardPopover();
+
+    const hasChildren = notes.some(n => n.parentId === note.id);
+    $('send-space-note-name').textContent =
+      `${note.folderName || note.title || '제목 없음'}${hasChildren ? ' (묶음 전체)' : ''}`;
+    renderSendSpaceModal();
+    $('send-space-modal').classList.remove('hidden');
+  }
+
+  function closeSendSpaceModal(e) {
+    if (!e || e.target.id === 'send-space-modal') $('send-space-modal').classList.add('hidden');
+  }
+
+  function selectSendTarget(type, id) {
+    const idx = sendSelected.findIndex(t => t.type === type && t.id === id);
+    if (idx === -1) sendSelected.push({ type, id });
+    else sendSelected.splice(idx, 1);
+    renderSendSpaceModal();
+  }
+
+  function execSend(mode) {
+    if (sendSelected.length === 0) return;
+    sendMode = mode;
+    sendNoteToSpaces([...sendSelected]);
+  }
+
+  function renderSendSpaceModal() {
+    const personalTargets = profiles.filter(p => activeShareRoom || p.id !== currentProfileId);
+    const roomTargets = savedShareRooms.filter(r => r.roomId !== activeShareRoom?.roomId);
+
+    const isSel = (type, id) => sendSelected.some(t => t.type === type && t.id === id);
+    const row = (type, id, name, kind) => {
+      const sel = isSel(type, id);
+      return `
+        <button type="button" onclick="selectSendTarget('${type}', '${id}')"
+          class="w-full py-1.5 bg-transparent flex justify-between items-center gap-3 text-left active:opacity-70">
+          <span class="text-sm font-bold text-gray-900 truncate">${esc(name)}</span>
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+            sel ? 'bg-purple-600 border-purple-600 text-white' : 'bg-[#EDE9FE] border-[#DDD6FE] text-purple-950'
+          }">${sel ? '✓ ' : ''}${kind}</span>
+        </button>
+      `;
+    };
+
+    let html = personalTargets.map(p => row('profile', p.id, p.name, '개인방')).join('')
+             + roomTargets.map(r => row('room', r.roomId, r.roomTitle, '공유방')).join('');
+    const empty = !html;
+    if (empty) html = '<div class="text-center text-xs text-gray-400 py-6">보낼 수 있는 다른 공간이 없습니다.</div>';
+    $('send-space-list').innerHTML = html;
+
+    const none = sendSelected.length === 0;
+    ['send-exec-copy', 'send-exec-move'].forEach(id => {
+      $(id).disabled = none;
+      $(id).classList.toggle('opacity-50', none);
+    });
+  }
+
+  // 대표 노트를 보내면 묶음 전체(대표 + 하위 노트)를, 하위 노트를 보내면 그 노트만 새 ID로 복제한다
+  function cloneNoteGroupForSend(origin) {
+    const stamp = Date.now() + '_' + Math.floor(Math.random() * 1000);
+    const members = [origin, ...notes.filter(n => n.parentId === origin.id)];
+    const rootNewId = `n${stamp}_0`;
+    return members.map((m, i) => {
+      const copy = JSON.parse(JSON.stringify(m));
+      copy.id = `n${stamp}_${i}`;
+      copy.parentId = i === 0 ? null : rootNewId;
+      copy.blocks = (copy.blocks || []).map((b, j) => ({
+        ...b,
+        id: `b${stamp}_${i}_${j}`,
+        subChecks: (b.subChecks || []).map((sc, k) => ({ ...sc, id: `sc${stamp}_${i}_${j}_${k}` }))
+      }));
+      return copy;
+    });
+  }
+
+  // 한 공간에 복제본을 저장한다 (원본 삭제는 하지 않음). 성공 시 공간 이름을 반환
+  async function writeNoteToSpace(type, targetId, origin) {
+    const isRoom = type === 'room';
+    const room = isRoom ? savedShareRooms.find(r => r.roomId === targetId) : null;
+    if (isRoom && !room) return null;
+    if (isRoom ? activeShareRoom?.roomId === targetId : (!activeShareRoom && targetId === currentProfileId)) return null;
+
+    const clones = cloneNoteGroupForSend(origin);
+    const targetKey = isRoom ? `room_${targetId}` : targetId;
+
+    let payload = await loadStateFromDB(targetKey);
+    if (!payload || !Array.isArray(payload.notes)) {
+      const blank = isRoom || targetId !== 'user_default';
+      payload = {
+        notes: blank ? [] : getInitialGuideNotes(),
+        trashedNotes: [],
+        recentTabIds: [],
+        baseBgColors, baseBlockColors, cpRecentColors,
+        rev: 0
+      };
+    }
+
+    // 공유방이면 서버의 최신 내용 위에 합쳐서 다른 사람 변경분을 덮어쓰지 않는다
+    let canPush = !!(isRoom && SYNC_URL);
+    if (canPush) {
+      try {
+        const res = await fetch(syncUrl(targetId), { cache: 'no-store' });
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && remote.data) {
+            const d = JSON.parse(remote.data);
+            payload.notes = sanitizeNotes(d.notes);
+            payload.trashedNotes = sanitizeNotes(d.trashedNotes);
+          }
+        } else {
+          canPush = false;
+        }
+      } catch (_) { canPush = false; }
+    }
+
+    payload.notes = [...payload.notes, ...clones];
+    payload.trashedNotes = payload.trashedNotes || [];
+    payload.roomMeta = room || null;
+    if (isRoom) payload.rev = Date.now();
+    writeScopeLocal(targetKey, payload);
+
+    if (canPush) {
+      try {
+        const res = await fetch(syncUrl(targetId), {
+          method: 'PUT',
+          body: JSON.stringify({
+            title: room.roomTitle,
+            rev: payload.rev,
+            data: JSON.stringify({ notes: payload.notes, trashedNotes: payload.trashedNotes })
+          })
+        });
+        if (res.ok) markSynced(targetId);
+      } catch (_) {}
+    }
+
+    return isRoom ? room.roomTitle : (profiles.find(p => p.id === targetId)?.name || '개인방');
+  }
+
+  async function sendNoteToSpaces(targets) {
+    if (isSendingNote) return;
+    const origin = notes.find(n => n.id === sendTargetNoteId);
+    if (!origin) { closeSendSpaceModal(); return; }
+
+    isSendingNote = true;
+    try {
+      const doneNames = [];
+      for (const t of targets) {
+        const name = await writeNoteToSpace(t.type, t.id, origin);
+        if (name) doneNames.push(name);
+      }
+      if (doneNames.length === 0) { alert('보내지 못했습니다. 다시 시도해 주세요.'); return; }
+
+      // 이동: 하나 이상 성공했을 때만 현재 공간에서 삭제
+      const wasMove = sendMode === 'move';
+      if (wasMove) {
+        const removeIds = new Set([origin.id, ...notes.filter(n => n.parentId === origin.id).map(n => n.id)]);
+        notes = notes.filter(n => !removeIds.has(n.id));
+        recentTabIds = recentTabIds.filter(id => !removeIds.has(id));
+        if (activeFolderId && !notes.some(n => n.id === activeFolderId)) activeFolderId = null;
+        saveStateToDB();
+      }
+
+      closeSendSpaceModal();
+      renderHome();
+      alert(`${doneNames.map(n => `'${n}'`).join(', ')}(으)로 ${wasMove ? '이동' : '복사'}했습니다.`);
+    } catch (_) {
+      alert('보내는 중 문제가 발생했습니다. 다시 시도해 주세요.');
+    } finally {
+      isSendingNote = false;
+    }
   }
 
   function exportNoteAsJPG() {
