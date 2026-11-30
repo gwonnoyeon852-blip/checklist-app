@@ -1,4 +1,4 @@
-<!DOCTYPE html>  
+<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -278,8 +278,7 @@
     <div id="shared-room-banner" class="hidden mx-4 mb-2 px-3 py-2 rounded-xl bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-xs font-bold flex justify-between items-center shrink-0 gap-2">
       <span id="shared-room-banner-text" class="truncate"></span>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="copyInviteLink()" class="px-2 py-1 rounded-lg bg-white text-purple-950 text-[11px] border border-purple-200">링크 복사</button>
-        <button id="share-send-btn" onclick="sendInviteLink()" class="hidden px-2 py-1 rounded-lg bg-white text-purple-950 text-[11px] border border-purple-200">전송</button>
+        <button onclick="shareRoomLink()" class="px-2 py-1 rounded-lg bg-white text-purple-950 text-[11px] border border-purple-200">공유</button>
         <button onclick="goPersonalSpace()" class="px-2 py-1 rounded-lg bg-purple-900 text-white text-[11px]">공유 끄기</button>
       </div>
     </div>
@@ -329,9 +328,11 @@
     </div>
 
     <div id="editor-canvas" onclick="handleCanvasDirectClick(event)" class="relative flex-1 overflow-y-auto px-4 pt-1 pb-32 no-scrollbar flex flex-col">
-      <input id="editor-title-input" type="text" placeholder="제목을 입력하세요."
+      <textarea id="editor-title-input" rows="1" wrap="off" placeholder="제목을 입력하세요."
+        autocomplete="off" enterkeyhint="done"
         oninput="updateCurrentTitle(this.value)"
-        class="w-full text-lg font-bold bg-transparent border-none outline-none h-8 leading-8 my-2 shrink-0 placeholder-gray-400" />
+        onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"
+        class="w-full text-lg font-bold bg-transparent border-none outline-none h-8 leading-8 my-2 shrink-0 placeholder-gray-400 resize-none overflow-hidden whitespace-nowrap"></textarea>
       <div id="blocks-container" class="space-y-4"></div>
       <div id="empty-sheet-tap-zone" class="flex-1 min-h-[160px] cursor-text"></div>
     </div>
@@ -643,10 +644,7 @@
   const STORE_NAME = 'userSpaces';
   const META_KEY = 'postit_profiles_meta_v8';
 
-  /* 공유방 실시간 동기화용 서버 주소.
-     Firebase Realtime Database를 만든 뒤 주소(예: https://내프로젝트-default-rtdb.firebaseio.com)를 넣으세요.
-     (규칙은 rooms 경로의 읽기/쓰기를 허용해야 합니다.) 비워 두면 공유방 내용은 이 기기에만 저장됩니다. */
-  const SYNC_URL = '';
+  const SYNC_URL = 'https://checklist-f6f5b-default-rtdb.firebaseio.com/';
   const SYNC_POLL_MS = 4000;
 
   const $ = (id) => document.getElementById(id);
@@ -661,6 +659,28 @@
   let pushTimer = null;
   let isSwitching = false;
   let activeEditingBlockId = null;
+  let syncState = SYNC_URL ? 'connecting' : 'off'; // off | connecting | ok | error
+
+  function updateSpacePill() {
+    const pill = $('space-switch-btn');
+    if (!pill) return;
+    if (activeShareRoom) {
+      const color = !SYNC_URL ? '#9CA3AF' : syncState === 'ok' ? '#22C55E' : syncState === 'error' ? '#EF4444' : '#F59E0B';
+      pill.title = !SYNC_URL ? '동기화 서버가 설정되지 않아 이 기기에만 저장됩니다'
+        : syncState === 'ok' ? '공유 중 (실시간 동기화 연결됨)'
+        : syncState === 'error' ? '서버 연결 실패' : '연결 중...';
+      pill.innerHTML = `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${color};margin-right:4px;vertical-align:middle;"></span>공유방 ▾`;
+    } else {
+      pill.title = '';
+      pill.textContent = '개인방 ▾';
+    }
+  }
+
+  function setSyncState(st) {
+    if (syncState === st) return;
+    syncState = st;
+    updateSpacePill();
+  }
 
   function generateUniqueRoomId() {
     if (window.crypto && typeof window.crypto.randomUUID === 'function') {
@@ -885,8 +905,9 @@
         method: 'PUT',
         body: JSON.stringify({ title: room.roomTitle, rev: localRev, data: JSON.stringify({ notes, trashedNotes }) })
       });
-      if (res.ok) markSynced(room.roomId);
-    } catch (_) {}
+      if (res.ok) { markSynced(room.roomId); setSyncState('ok'); }
+      else setSyncState('error');
+    } catch (_) { setSyncState('error'); }
   }
 
   // 반환: 방 데이터 / null(서버에 아직 없음) / undefined(연결 실패)
@@ -894,8 +915,10 @@
     if (!SYNC_URL || !activeShareRoom) return undefined;
     try {
       const res = await fetch(syncUrl(activeShareRoom.roomId), { cache: 'no-store' });
-      return res.ok ? await res.json() : undefined;
-    } catch (_) { return undefined; }
+      if (!res.ok) { setSyncState('error'); return undefined; }
+      setSyncState('ok');
+      return await res.json();
+    } catch (_) { setSyncState('error'); return undefined; }
   }
 
   function applyRemote(remote) {
@@ -944,6 +967,7 @@
 
   // 현재 공간(개인방 또는 공유방) 데이터를 메모리로 불러온다
   async function loadScope() {
+    if (activeShareRoom) setSyncState(SYNC_URL ? 'connecting' : 'off');
     const loaded = await loadStateFromDB(getStorageScopeKey());
     if (loaded && Array.isArray(loaded.notes)) {
       notes = loaded.notes;
@@ -1183,7 +1207,7 @@
 
   function getInviteUrl() {
     const base = window.location.href.split(/[?#]/)[0];
-    return `${base}?r=${encodeURIComponent(activeShareRoom.roomId)}`;
+    return `${base}?r=${encodeURIComponent(activeShareRoom.roomId)}&name=${encodeURIComponent(activeShareRoom.roomTitle || '')}`;
   }
 
   function flashBanner(msg) {
@@ -1192,23 +1216,24 @@
     setTimeout(() => { if (activeShareRoom) el.textContent = activeShareRoom.roomTitle; }, 1500);
   }
 
-  async function copyInviteLink() {
+  // 공유 버튼 1개: 지원 환경에서는 공유 시트, 아니면 클립보드 복사
+  async function shareRoomLink() {
     if (!activeShareRoom) return;
     const url = getInviteUrl();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: activeShareRoom.roomTitle, text: `'${activeShareRoom.roomTitle}' 공유방에 초대합니다.`, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(url);
       flashBanner('초대 링크 복사됨');
     } catch (_) {
       prompt('초대 링크를 복사하세요', url);
     }
-  }
-
-  async function sendInviteLink() {
-    if (!activeShareRoom) return;
-    if (!navigator.share) { copyInviteLink(); return; }
-    try {
-      await navigator.share({ title: activeShareRoom.roomTitle, text: `'${activeShareRoom.roomTitle}' 공유방에 초대합니다.`, url: getInviteUrl() });
-    } catch (_) {}
   }
 
   function goPersonalSpace() {
@@ -1880,13 +1905,12 @@
   function renderHome() {
     const activeProfile = profiles.find(p => p.id === currentProfileId);
     $('space-name-btn').textContent = activeShareRoom ? activeShareRoom.roomTitle : (activeProfile?.name || '내 공간');
-    $('space-switch-btn').textContent = (activeShareRoom ? '공유방' : '개인방') + ' ▾';
+    updateSpacePill();
 
     const roomBanner = $('shared-room-banner');
     if (activeShareRoom) {
       roomBanner.classList.remove('hidden');
       $('shared-room-banner-text').textContent = activeShareRoom.roomTitle;
-      $('share-send-btn').classList.toggle('hidden', !navigator.share);
     } else {
       roomBanner.classList.add('hidden');
     }
@@ -3874,4 +3898,4 @@
   })();
 </script>
 </body>
-</html>
+  </html>
