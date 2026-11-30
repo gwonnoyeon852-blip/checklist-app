@@ -239,6 +239,11 @@
       pointer-events: none;
     }
 
+    @keyframes slideInFromRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+    @keyframes slideInFromLeft { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+    .slide-in-from-right { animation: slideInFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .slide-in-from-left { animation: slideInFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -258,7 +263,7 @@
         <button id="home-back-btn" onclick="exitFolder()" class="hidden w-9 h-9 rounded-xl bg-white border border-gray-200 shadow-sm flex items-center justify-center text-base font-bold text-gray-800 active:scale-95 shrink-0">←</button>
         <div id="home-title-area" class="flex items-baseline min-w-0 flex-1">
           <button id="space-name-btn" onclick="openSpaceModal()" class="bg-transparent text-lg font-bold text-gray-900 truncate max-w-[170px] active:opacity-70"></button>
-          <button id="space-switch-btn" onclick="openSpaceModal()" class="ml-1.5 px-2 py-0.5 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-[10px] font-bold shrink-0 active:scale-95"></button>
+          <button id="space-switch-btn" onclick="openSpaceModal()" class="ml-1.5 px-2.5 py-0.5 rounded-full bg-[#EDE9FE] border border-[#DDD6FE] text-purple-950 text-[14px] font-bold shrink-0 active:scale-95"></button>
         </div>
         <input id="folder-title-input" type="text" placeholder="묶음 제목 입력..."
           oninput="updateFolderTitle(this.value)"
@@ -603,7 +608,7 @@
     </div>
   </div>
 
-  <div id="lightbox-modal" class="hidden fixed inset-0 bg-black/95 z-40 flex flex-col justify-between p-4" onclick="closeLightbox()">
+  <div id="lightbox-modal" class="hidden fixed inset-0 bg-black/95 z-40 flex flex-col justify-between p-4" style="touch-action:none;" onclick="closeLightbox()">
     <div class="flex justify-between items-center text-white z-10" onclick="event.stopPropagation()">
       <span class="text-xs font-semibold" id="lightbox-counter">1 / 1</span>
       <div class="flex items-center gap-2">
@@ -612,19 +617,13 @@
       </div>
     </div>
 
-    <div id="lightbox-viewport" class="flex-1 overflow-auto flex items-center justify-center my-2" onclick="event.stopPropagation()">
-      <img id="lightbox-img" src="" ondblclick="toggleDoubleTapZoom()"
-        style="transform: scale(1); transform-origin: center center; transition: transform 0.15s ease;"
+    <div id="lightbox-viewport" class="flex-1 overflow-hidden flex items-center justify-center my-2" style="touch-action:none;" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" draggable="false" ondblclick="toggleDoubleTapZoom()"
+        style="transform: none; transform-origin: center center; will-change: transform;"
         class="max-h-full max-w-full rounded-xl object-contain shadow-lg" />
     </div>
 
     <div class="flex flex-col items-center gap-2 pb-3 z-10" onclick="event.stopPropagation()">
-      <div class="flex items-center gap-2 bg-white/15 px-3 py-1.5 rounded-full text-white text-xs font-bold">
-        <button onclick="changeLightboxZoom(-0.4)" class="px-2 py-0.5 bg-white/20 rounded-full">- 축소</button>
-        <span id="lightbox-zoom-label" class="w-12 text-center">100%</span>
-        <button onclick="changeLightboxZoom(0.4)" class="px-2 py-0.5 bg-white/20 rounded-full">+ 확대</button>
-        <button onclick="resetLightboxZoom()" class="px-2 py-0.5 bg-white/10 rounded-full text-[10px]">원본</button>
-      </div>
       <div class="flex justify-center gap-3">
         <button onclick="prevLightboxImg()" class="px-4 py-2 bg-white/20 text-white rounded-xl text-xs font-bold">← 이전 사진</button>
         <button onclick="nextLightboxImg()" class="px-4 py-2 bg-white/20 text-white rounded-xl text-xs font-bold">다음 사진 →</button>
@@ -655,6 +654,10 @@
   let currentProfileId = 'user_default';
   let activeShareRoom = null; // { roomId, roomTitle, createdAt }
   let savedShareRooms = [];
+  let lastSharedRoomId = null; // 가장 최근에 연 공유방
+  let tabIndex = {};          // 공간별 최근 탭 목록 캐시 { scopeKey: [{id, title}] }
+  let tabOrder = [];          // 전체 탭 표시 순서 ['scopeKey|noteId', ...] (공간과 무관하게 고정)
+  let tabDragEndedAt = 0;
   let localRev = 0;
   let pushTimer = null;
   let isSwitching = false;
@@ -669,7 +672,7 @@
       pill.title = !SYNC_URL ? '동기화 서버가 설정되지 않아 이 기기에만 저장됩니다'
         : syncState === 'ok' ? '공유 중 (실시간 동기화 연결됨)'
         : syncState === 'error' ? '서버 연결 실패' : '연결 중...';
-      pill.innerHTML = `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${color};margin-right:4px;vertical-align:middle;"></span>공유방 ▾`;
+      pill.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:5px;vertical-align:middle;"></span>공유방 ▾`;
     } else {
       pill.title = '';
       pill.textContent = '개인방 ▾';
@@ -708,7 +711,7 @@
 
   function saveProfilesMeta() {
     try {
-      localStorage.setItem(META_KEY, JSON.stringify({ profiles, currentProfileId, activeShareRoom, savedShareRooms }));
+      localStorage.setItem(META_KEY, JSON.stringify({ profiles, currentProfileId, activeShareRoom, savedShareRooms, lastSharedRoomId, tabIndex, tabOrder }));
     } catch (_) {}
   }
 
@@ -722,6 +725,9 @@
         currentProfileId = parsed.currentProfileId || profiles[0].id;
       }
       savedShareRooms = Array.isArray(parsed.savedShareRooms) ? parsed.savedShareRooms : [];
+      lastSharedRoomId = parsed.lastSharedRoomId || null;
+      tabIndex = (parsed.tabIndex && typeof parsed.tabIndex === 'object') ? parsed.tabIndex : {};
+      tabOrder = Array.isArray(parsed.tabOrder) ? parsed.tabOrder.filter(x => typeof x === 'string') : [];
       const active = parsed.activeShareRoom;
       activeShareRoom = active ? (savedShareRooms.find(r => r.roomId === active.roomId) || active) : null;
     } catch (_) {}
@@ -813,6 +819,7 @@
     { id: 'right-photo', label: '우측 사진형' },
     { id: 'top-photo', label: '상단 큰사진' },
     { id: 'photo-only', label: '사진만' },
+    { id: 'photo-caption', label: '사진+설명' },
     { id: 'slim', label: '한줄 슬림바' },
     { id: 'split-slim', label: '2분할 슬림바' },
     { id: 'memo', label: '제목+메모형' },
@@ -879,6 +886,7 @@
         type: b.type === 'single-photo' || ALL_LAYOUTS.some(l => l.id === b.type) ? b.type : 'slim',
         cardBg: colorOf(b.cardBg, 'rgba(255,255,255,0.95)'),
         photoWidth: Number(b.photoWidth) || 220,
+        captions: (Array.isArray(b.captions) ? b.captions : []).map(c => String(c ?? '')),
         photos: (Array.isArray(b.photos) ? b.photos : []).filter(p => typeof p === 'string' && PHOTO_RE.test(p)),
         subChecks: (Array.isArray(b.subChecks) ? b.subChecks : []).filter(s => s && SAFE_ID.test(s.id)).map(s => ({ ...s, text: String(s.text ?? '') }))
       }))
@@ -1007,6 +1015,8 @@
         }
       }
     }
+    const idxList = tabIndex[getStorageScopeKey()];
+    if (Array.isArray(idxList)) recentTabIds = idxList.map(t => t.id).filter(id => notes.some(n => n.id === id));
     saveStateToDB(true);
   }
 
@@ -1025,6 +1035,7 @@
           savedShareRooms.push(room);
         }
         activeShareRoom = room;
+        lastSharedRoomId = room.roomId;
       } else {
         activeShareRoom = null;
         currentProfileId = target.id;
@@ -1040,8 +1051,8 @@
 
   let spacePane = 'personal';
 
-  function openSpaceModal() {
-    setSpacePane(activeShareRoom ? 'shared' : 'personal');
+  function openSpaceModal(forcePane) {
+    setSpacePane(forcePane || (activeShareRoom ? 'shared' : 'personal'));
     $('space-modal').classList.remove('hidden');
   }
 
@@ -1167,6 +1178,7 @@
       const room = { roomId: generateUniqueRoomId(), roomTitle, createdAt: Date.now(), owner: true };
       savedShareRooms.push(room);
       activeShareRoom = room;
+      lastSharedRoomId = room.roomId;
       saveProfilesMeta();
 
       notes = [];
@@ -1388,6 +1400,36 @@
     if (!el) return;
     el.style.height = minHeightPx + 'px';
     el.style.height = Math.max(minHeightPx, el.scrollHeight) + 'px';
+    scheduleThumbSync();
+  }
+
+  // 사진 썸네일: 기본은 80×80 정사각형, 글이 길어지면 세로로만 최대 높이까지 커지고, 그 이상은 사진이 가운데 정렬된다
+  const PHOTO_THUMB_MAX_H = 120; // 체크박스 2개 높이 정도까지만 커지고, 그 이상은 가운데 정렬
+  let thumbSyncQueued = false;
+  function scheduleThumbSync() {
+    if (thumbSyncQueued) return;
+    thumbSyncQueued = true;
+    requestAnimationFrame(() => { thumbSyncQueued = false; syncPhotoThumbSizes(); });
+  }
+
+  function syncPhotoThumbSizes() {
+    document.querySelectorAll('.photo-thumb').forEach(th => {
+      const inner = th.parentElement && th.parentElement.querySelector('.photo-text-inner');
+      if (!inner) return;
+      const target = Math.max(80, Math.min(PHOTO_THUMB_MAX_H, Math.round(inner.offsetHeight)));
+      const cur = parseInt(th.style.height, 10) || 80;
+      if (Math.abs(cur - target) < 2) return;
+      th.style.width = '80px';
+      th.style.height = target + 'px';
+    });
+  }
+
+  function updatePhotoCounter(scroller) {
+    const badge = scroller.parentElement && scroller.parentElement.querySelector('.photo-counter');
+    if (!badge) return;
+    const total = scroller.children.length;
+    const w = scroller.clientWidth || 1;
+    badge.textContent = `${Math.min(total, Math.round(scroller.scrollLeft / w) + 1)}/${total}`;
   }
 
   function resizeAllAutoTextareas() {
@@ -1484,6 +1526,13 @@
         <rect x="4" y="21" width="28" height="27" rx="4" fill="${accent}"/>
         <rect x="36" y="21" width="28" height="27" rx="4" fill="${accent}"/>
         <rect x="68" y="21" width="28" height="27" rx="4" fill="${fillSoft}"/></svg>`;
+    }
+    if (type === 'photo-caption') {
+      return `${open}
+        <rect x="6" y="5" width="40" height="31" rx="5" fill="${accent}"/>
+        <rect x="11" y="41" width="30" height="6" rx="2" fill="${stroke}"/>
+        <rect x="54" y="5" width="40" height="31" rx="5" fill="${fillSoft}"/>
+        <rect x="59" y="41" width="30" height="6" rx="2" fill="${fillSoft}"/></svg>`;
     }
     if (type === 'photo-only') {
       return `${open}
@@ -1948,7 +1997,7 @@
     grid.innerHTML = visibleNotes.map(note => {
       const children = notes.filter(n => n.parentId === note.id);
       const isStackedGroup = !activeFolderId && children.length > 0;
-      const previewBlocks = note.blocks.filter(b => b.type !== 'plain-text' && b.type !== 'photo-only' && b.type !== 'single-photo').slice(0, gridCols === 3 ? 3 : 5);
+      const previewBlocks = note.blocks.filter(b => b.type !== 'plain-text' && b.type !== 'photo-only' && b.type !== 'photo-caption' && b.type !== 'single-photo').slice(0, gridCols === 3 ? 3 : 5);
       const theme = getContrastTheme(note.bgColor, '#FFFFFF');
 
       const cornerMoreBtn = `
@@ -1963,10 +2012,10 @@
       `;
 
       const previewHTML = previewBlocks.map(b => `
-        <div class="flex items-center gap-1.5 text-[11px]" style="color:${theme.subColor};">
+        <div class="flex items-center gap-1.5 ${gridCols === 3 ? 'text-xs' : 'text-[13px]'}" style="color:${theme.subColor};">
           ${b.isPlainMemo ? '' : `
             <span style="border-color:${theme.checkBorder}; background:${b.done ? theme.checkDoneBg : 'transparent'}; color:${theme.checkDoneText};"
-              class="w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] shrink-0">${b.done ? '✓' : ''}</span>
+              class="w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0">${b.done ? '✓' : ''}</span>
           `}
           <span class="truncate ${!b.isPlainMemo && b.done ? 'line-through opacity-50' : ''}">${esc(b.title) || '항목'}</span>
         </div>
@@ -1988,7 +2037,7 @@
             <div style="background-color: ${note.bgColor}; --line-color:${theme.lineColor}; --dot-color:${theme.dotColor}; border-color:${theme.borderColor};"
               class="stacked-front-sheet rounded-2xl p-3.5 pb-6 border shadow-sm paper-${note.paper}">
               <div class="flex items-center justify-between gap-1 mb-1.5">
-                <div style="color:${theme.titleColor};" class="font-bold ${gridCols === 3 ? 'text-xs' : 'text-sm'} truncate">${esc(displayGroupTitle)}</div>
+                <div style="color:${theme.titleColor};" class="font-bold ${gridCols === 3 ? 'text-sm' : 'text-base'} truncate">${esc(displayGroupTitle)}</div>
                 <span style="background:${theme.chipBg}; color:${theme.titleColor};" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0">+${children.length}</span>
               </div>
               <div class="space-y-1.5">${previewHTML}</div>
@@ -2004,7 +2053,7 @@
           onclick="handleCardClick('${note.id}')"
           style="background-color: ${note.bgColor}; --line-color:${theme.lineColor}; --dot-color:${theme.dotColor}; border-color:${theme.borderColor};"
           class="home-note-card relative rounded-2xl p-3.5 pb-6 border shadow-sm cursor-pointer transition active:scale-98 paper-${note.paper}">
-          <div style="color:${theme.titleColor};" class="font-bold ${gridCols === 3 ? 'text-xs' : 'text-sm'} truncate mb-1.5">${esc(note.title) || '제목 없음'}</div>
+          <div style="color:${theme.titleColor};" class="font-bold ${gridCols === 3 ? 'text-sm' : 'text-base'} truncate mb-1.5">${esc(note.title) || '제목 없음'}</div>
           <div class="space-y-1.5">${previewHTML}</div>
           ${cornerMoreBtn}
         </div>
@@ -2046,6 +2095,7 @@
     homeDragInfo.timer = setTimeout(() => {
       isHomeCardDragging = true;
       homeDragInfo.active = true;
+      homeSwipeBlocked = true;
       homeDragInfo.noteId = noteId;
       homeDragInfo.el = cardEl;
       homeDragInfo.mergeTargetId = null;
@@ -2180,6 +2230,177 @@
     renderHome();
   }
 
+  // ================= 홈 좌우 스와이프: 개인방 ↔ 공유방 =================
+  const SWIPE_BLOCKING_OVERLAYS = [
+    'create-sheet-backdrop', 'add-block-modal', 'space-modal', 'send-space-modal', 'delete-profile-modal',
+    'leave-room-modal', 'custom-color-modal', 'link-file-modal', 'card-popover-backdrop', 'lightbox-modal', 'editor-drawer-backdrop'
+  ];
+  let homeSwipeBlocked = false;
+
+  function isAnyOverlayOpen() {
+    return SWIPE_BLOCKING_OVERLAYS.some(id => { const el = $(id); return el && !el.classList.contains('hidden'); });
+  }
+
+  function playHomeSlide(dir) {
+    const cls = dir === 'next' ? 'slide-in-from-right' : 'slide-in-from-left';
+    ['home-title-area', 'shared-room-banner', 'home-grid'].forEach(id => {
+      const el = $(id);
+      if (!el || el.classList.contains('hidden')) return;
+      el.classList.remove('slide-in-from-right', 'slide-in-from-left');
+      void el.offsetWidth;
+      el.classList.add(cls);
+      el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+    });
+  }
+
+  // dir: 'next'(왼쪽으로 스와이프 → 공유방) / 'prev'(오른쪽으로 스와이프 → 개인방)
+  async function swipeSwitchSpace(dir) {
+    if (isSwitching) return;
+    if (dir === 'next') {
+      if (activeShareRoom) return;
+      if (savedShareRooms.length === 0) { openSpaceModal('shared'); return; }
+      const room = savedShareRooms.find(r => r.roomId === lastSharedRoomId) || savedShareRooms[savedShareRooms.length - 1];
+      await switchSpace({ type: 'room', roomId: room.roomId });
+      playHomeSlide('next');
+    } else {
+      if (!activeShareRoom) return;
+      await switchSpace({ type: 'profile', id: currentProfileId });
+      playHomeSlide('prev');
+    }
+  }
+
+  (function initHomeSwipe() {
+    const view = $('home-view');
+    let t = null;
+
+    view.addEventListener('touchstart', (e) => {
+      t = null;
+      homeSwipeBlocked = false;
+      if (e.touches.length !== 1) return;
+      const x = e.touches[0].clientX;
+      const y = e.touches[0].clientY;
+      if (x < 30 || x > window.innerWidth - 30) return;          // 브라우저 뒤로/앞으로 제스처 영역 제외
+      if (e.target.closest('input, textarea')) return;           // 텍스트 입력 중 조작 제외
+      t = { x, y, time: Date.now() };
+    }, { passive: true });
+
+    view.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1) t = null;
+    }, { passive: true });
+
+    view.addEventListener('touchend', (e) => {
+      if (!t) return;
+      const st = t;
+      t = null;
+      const c = e.changedTouches[0];
+      const dx = c.clientX - st.x;
+      const dy = c.clientY - st.y;
+
+      if (Math.abs(dx) < 70) return;                              // 가로 이동 기준
+      if (Math.abs(dx) < Math.abs(dy) * 2) return;                // 세로 스크롤과 구분
+      if (Date.now() - st.time > 800) return;                     // 천천히 끄는 동작 제외
+      if (homeSwipeBlocked || homeDragInfo.active || isHomeCardDragging) return;  // 카드 길게 눌러 이동 중
+      if (isAnyOverlayOpen() || activeFolderId) return;           // 모달/묶음 안에서는 비활성
+      const sel = window.getSelection && window.getSelection();
+      if (sel && !sel.isCollapsed) return;                        // 텍스트 선택 중
+      if ($('home-view').classList.contains('hidden')) return;
+
+      swipeSwitchSpace(dx < 0 ? 'next' : 'prev');
+    }, { passive: true });
+
+    view.addEventListener('touchcancel', () => { t = null; }, { passive: true });
+  })();
+
+  // ================= 공유방·개인방 최근 노트 탭 통합 =================
+  function isValidTabScope(key) {
+    return profiles.some(p => p.id === key) || (key.startsWith('room_') && savedShareRooms.some(r => `room_${r.roomId}` === key));
+  }
+
+  function computeTabOrder() {
+    const wanted = [];
+    Object.entries(tabIndex).forEach(([k, list]) => {
+      if (isValidTabScope(k) && Array.isArray(list)) list.forEach(t => { if (t && SAFE_ID.test(t.id)) wanted.push(`${k}|${t.id}`); });
+    });
+    const set = new Set(wanted);
+    const order = tabOrder.filter(x => set.has(x));
+    wanted.forEach(x => { if (!order.includes(x)) order.push(x); });
+    return order;
+  }
+
+  function updateTabIndex() {
+    const key = getStorageScopeKey();
+    const list = recentTabIds
+      .map(id => notes.find(n => n.id === id))
+      .filter(Boolean)
+      .map(n => ({ id: n.id, title: n.title || '' }));
+    let changed = false;
+    if (JSON.stringify(tabIndex[key] || []) !== JSON.stringify(list)) { tabIndex[key] = list; changed = true; }
+    const order = computeTabOrder();
+    if (JSON.stringify(order) !== JSON.stringify(tabOrder)) { tabOrder = order; changed = true; }
+    if (changed) saveProfilesMeta();
+  }
+
+  // 개인방·공유방 탭을 하나의 고정된 순서로 표시. 방 구분은 탭 아래쪽 파스텔 줄(개인=보라, 공유=초록)
+  function buildTabsHTML(activeRootId) {
+    const cur = getStorageScopeKey();
+    return tabOrder.map(entry => {
+      const [k, id] = entry.split('|');
+      if (!k || !id || !isValidTabScope(k) || !SAFE_ID.test(id)) return '';
+      let title;
+      if (k === cur) {
+        const n = notes.find(x => x.id === id);
+        if (!n) return '';
+        title = n.title;
+      } else {
+        const t = (tabIndex[k] || []).find(x => x.id === id);
+        if (!t) return '';
+        title = t.title;
+      }
+      const isRoom = k.startsWith('room_');
+      const roomName = isRoom
+        ? (savedShareRooms.find(r => `room_${r.roomId}` === k)?.roomTitle || '공유방')
+        : (profiles.find(p => p.id === k)?.name || '개인방');
+      const active = k === cur && id === activeRootId;
+      const line = isRoom ? '#BBF7D0' : '#DDD6FE';
+      return `
+        <div data-chip-id="${esc(entry)}" title="${esc((isRoom ? '공유방 · ' : '개인방 · ') + roomName)}"
+          onpointerdown="startChipDrag(event, 'tab', '${esc(entry)}')"
+          onclick="onTabClick('${esc(k)}', '${esc(id)}')"
+          style="box-shadow: inset 0 -1.5px 0 ${line}; touch-action: none;"
+          class="pl-3 pr-1.5 pt-1 pb-1.5 rounded-t-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
+            active ? 'bg-white text-gray-900' : 'bg-gray-200/70 text-gray-500'
+          }">
+          <span class="max-w-[85px] truncate">${esc(title) || '제목 없음'}</span>
+          <button type="button" data-close-tab="true" onclick="closeTabEntry(event, '${esc(k)}', '${esc(id)}')" title="탭 닫기"
+            class="w-4 h-4 rounded-full hover:bg-black/10 text-[10px] text-gray-400 hover:text-gray-700 flex items-center justify-center shrink-0">✕</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function onTabClick(k, id) {
+    if (chipDragInfo.active || Date.now() - tabDragEndedAt < 350) return;
+    if (k === getStorageScopeKey()) openNote(id);
+    else openOtherSpaceNote(k, id);
+  }
+
+  function closeTabEntry(e, k, id) {
+    e.stopPropagation();
+    if (k === getStorageScopeKey()) { closeRecentTab(e, id); return; }
+    tabIndex[k] = (tabIndex[k] || []).filter(t => t.id !== id);
+    tabOrder = tabOrder.filter(x => x !== `${k}|${id}`);
+    saveProfilesMeta();
+    renderEditor();
+  }
+
+  async function openOtherSpaceNote(key, noteId) {
+    if (isSwitching) return;
+    if (key.startsWith('room_')) await switchSpace({ type: 'room', roomId: key.slice(5) });
+    else await switchSpace({ type: 'profile', id: key });
+    if (notes.some(n => n.id === noteId)) openNote(noteId);
+    else goHome();
+  }
+
   // ================= 상단 탭 & 연결된 노트 칩 꾹 눌러 순서 이동 =================
   function startChipDrag(e, kind, itemId) {
     if (e.target.closest('button[data-close-tab]')) return;
@@ -2192,6 +2413,7 @@
     chipDragInfo.itemId = itemId;
     chipDragInfo.el = el;
     chipDragInfo.active = false;
+    chipDragInfo.scrollMode = false;
 
     chipDragInfo.timer = setTimeout(() => {
       chipDragInfo.active = true;
@@ -2206,10 +2428,12 @@
     if (!chipDragInfo.itemId || !chipDragInfo.el) return;
 
     if (!chipDragInfo.active) {
-      if (Math.hypot(e.clientX - chipDragInfo.startX, e.clientY - chipDragInfo.startY) > 10) {
+      const dx = e.clientX - chipDragInfo.startX;
+      if (chipDragInfo.scrollMode || Math.hypot(dx, e.clientY - chipDragInfo.startY) > 10) {
         clearTimeout(chipDragInfo.timer);
-        chipDragInfo.itemId = null;
-        chipDragInfo.el = null;
+        const bar = chipDragInfo.el.parentElement;
+        if (!chipDragInfo.scrollMode) { chipDragInfo.scrollMode = true; chipDragInfo.startScroll = bar.scrollLeft; }
+        bar.scrollLeft = chipDragInfo.startScroll - dx;
       }
       return;
     }
@@ -2237,7 +2461,10 @@
 
   function finishChipDrag() {
     clearTimeout(chipDragInfo.timer);
+    if (chipDragInfo.scrollMode) tabDragEndedAt = Date.now();
+    chipDragInfo.scrollMode = false;
     if (chipDragInfo.active && chipDragInfo.el) {
+      tabDragEndedAt = Date.now();
       chipDragInfo.el.classList.remove('tab-chip-dragging');
       try {
         if (chipDragInfo.pointerId !== null) chipDragInfo.el.releasePointerCapture(chipDragInfo.pointerId);
@@ -2248,7 +2475,11 @@
         .map(el => el.getAttribute('data-chip-id'));
 
       if (chipDragInfo.kind === 'tab' && orderedIds.length > 0) {
-        recentTabIds = orderedIds;
+        const cur = getStorageScopeKey();
+        tabOrder = orderedIds;
+        recentTabIds = orderedIds.filter(x => x.startsWith(cur + '|')).map(x => x.slice(cur.length + 1));
+        updateTabIndex();
+        saveProfilesMeta();
         saveStateToDB();
         renderEditor();
       } else if (chipDragInfo.kind === 'linked' && orderedIds.length > 0) {
@@ -2371,6 +2602,7 @@
         ...b,
         id: 'b' + Date.now() + '_' + i,
         photos: [...(b.photos || [])],
+        captions: [...(b.captions || [])],
         subChecks: (b.subChecks || []).map((sc, j) => ({ ...sc, id: 'sc' + Date.now() + '_' + j }))
       }))
     });
@@ -2385,6 +2617,7 @@
     trashedNotes.unshift(...toTrash);
     notes = notes.filter(n => n.id !== actionTargetNoteId && n.parentId !== actionTargetNoteId);
     recentTabIds = recentTabIds.filter(id => id !== actionTargetNoteId);
+    updateTabIndex();
     if (activeFolderId === actionTargetNoteId) activeFolderId = null;
     saveStateToDB();
     closeCardPopover();
@@ -2562,6 +2795,7 @@
         const removeIds = new Set([origin.id, ...notes.filter(n => n.parentId === origin.id).map(n => n.id)]);
         notes = notes.filter(n => !removeIds.has(n.id));
         recentTabIds = recentTabIds.filter(id => !removeIds.has(id));
+        updateTabIndex();
         if (activeFolderId && !notes.some(n => n.id === activeFolderId)) activeFolderId = null;
         saveStateToDB();
       }
@@ -2662,7 +2896,7 @@
 
   // ================= 에디터 렌더링 & 탭 닫기 & 드로어 =================
   function openNote(noteId, focusTitle = false) {
-    if (chipDragInfo.active) return;
+    if (chipDragInfo.active || Date.now() - tabDragEndedAt < 350) return;
     const target = notes.find(n => n.id === noteId);
     if (!target) return;
     currentNoteId = noteId;
@@ -2688,6 +2922,7 @@
   function closeRecentTab(e, tabId) {
     e.stopPropagation();
     recentTabIds = recentTabIds.filter(id => id !== tabId);
+    updateTabIndex();
     const currentNote = notes.find(n => n.id === currentNoteId);
     const currentRootId = currentNote?.parentId ? currentNote.parentId : currentNote?.id;
 
@@ -2711,7 +2946,7 @@
   function toggleAllChecklists() {
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
-    const checkable = note.blocks.filter(b => b.type !== 'plain-text' && b.type !== 'photo-only' && b.type !== 'single-photo' && !b.isPlainMemo);
+    const checkable = note.blocks.filter(b => b.type !== 'plain-text' && b.type !== 'photo-only' && b.type !== 'photo-caption' && b.type !== 'single-photo' && !b.isPlainMemo);
     if (checkable.length === 0) return;
 
     const nextState = !checkable.every(b => b.done);
@@ -2813,13 +3048,14 @@
   }
 
   function renderEditor() {
+    updateTabIndex();
     const note = notes.find(n => n.id === currentNoteId);
     if (!note) return;
     const noteTheme = getContrastTheme(note.bgColor, '#FFFFFF');
 
     $('photo-insert-guide-bar').classList.toggle('hidden', !pendingPhotoInsertMode);
 
-    const checkable = note.blocks.filter(b => b.type !== 'plain-text' && b.type !== 'photo-only' && b.type !== 'single-photo' && !b.isPlainMemo);
+    const checkable = note.blocks.filter(b => b.type !== 'plain-text' && b.type !== 'photo-only' && b.type !== 'photo-caption' && b.type !== 'single-photo' && !b.isPlainMemo);
     const allChecked = checkable.length > 0 && checkable.every(b => b.done);
     const allCheckSquare = $('all-check-square');
     allCheckSquare.style.borderColor = noteTheme.checkBorder;
@@ -2830,22 +3066,7 @@
     $('editor-more-btn').style.color = noteTheme.titleColor;
 
     const activeRootId = note.parentId ? note.parentId : note.id;
-    const tabsHTML = recentTabIds.map(id => {
-      const tNote = notes.find(n => n.id === id);
-      if (!tNote) return '';
-      return `
-        <div data-chip-id="${id}"
-          onpointerdown="startChipDrag(event, 'tab', '${id}')"
-          onclick="openNote('${id}')"
-          class="pl-3 pr-1.5 py-1 rounded-t-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
-            id === activeRootId ? 'bg-white text-gray-900 shadow-sm' : 'bg-gray-200/70 text-gray-500'
-          }">
-          <span class="max-w-[85px] truncate">${esc(tNote.title) || '제목 없음'}</span>
-          <button type="button" data-close-tab="true" onclick="closeRecentTab(event, '${id}')" title="탭 닫기"
-            class="w-4 h-4 rounded-full hover:bg-black/10 text-[10px] text-gray-400 hover:text-gray-700 flex items-center justify-center shrink-0">✕</button>
-        </div>
-      `;
-    }).join('');
+    const tabsHTML = buildTabsHTML(activeRootId);
 
     $('recent-tabs-bar').innerHTML = tabsHTML + `
       <button onclick="openCreateSheet()" title="새 노트 추가"
@@ -2862,7 +3083,7 @@
       chipsBar.innerHTML = [rootNote, ...siblings].map(item => `
         <button data-chip-id="${item.id}"
           onpointerdown="startChipDrag(event, 'linked', '${item.id}')"
-          onclick="openNote('${item.id}')"
+          onclick="openNote('${item.id}')" style="touch-action: none;"
           class="px-2 py-0 rounded-full text-[10px] leading-5 font-bold whitespace-nowrap transition ${
             item.id === note.id ? 'bg-[#EDE9FE] border border-purple-300 text-purple-950' : 'bg-white border border-gray-200 text-gray-600'
           }">${esc(item.title) || '제목 없음'}</button>
@@ -3110,16 +3331,26 @@
     `;
 
     const stretchPhotoThumb = (photos) => {
+      const sz = 'width:80px; height:80px;';
       if (!photos || photos.length === 0) {
         return `<button onclick="${isPreview ? '' : `markActiveBlock('${b.id}'); triggerPhotoUpload('${b.id}')`}"
-          style="border-color:${theme.borderColor}; color:${theme.subColor}; background:${theme.chipBg};"
-          class="w-20 min-h-[64px] self-stretch rounded-xl border border-dashed flex flex-col items-center justify-center text-[10px] shrink-0">+ 사진</button>`;
+          style="${sz} border-color:${theme.borderColor}; color:${theme.subColor}; background:${theme.chipBg};"
+          class="photo-thumb self-center rounded-xl border border-dashed flex flex-col items-center justify-center text-[10px] shrink-0">+ 사진</button>`;
       }
       return `
-        <div class="relative w-20 min-h-[64px] self-stretch shrink-0 cursor-pointer overflow-hidden rounded-xl border border-black/10 flex items-center justify-center" onclick="${isPreview ? '' : `markActiveBlock('${b.id}'); openLightbox('${b.id}', 0)`}">
-          <img src="${photos[0]}" onerror="this.style.display='none'" class="w-full h-full object-cover object-center" />
-          ${photos.length > 1 ? `<span class="absolute bottom-1 right-1 bg-black/75 text-white text-[10px] font-bold px-1.5 rounded-md">+${photos.length - 1}</span>` : ''}
-          <button onclick="event.stopPropagation(); ${isPreview ? '' : `markActiveBlock('${b.id}'); triggerPhotoUpload('${b.id}')`}" class="absolute top-1 right-1 w-5 h-5 bg-purple-600 text-white rounded-full text-[11px] flex items-center justify-center shadow">+</button>
+        <div class="photo-thumb relative self-center shrink-0 rounded-xl" style="${sz}">
+          <div class="photo-scroll flex w-full h-full overflow-x-auto no-scrollbar rounded-xl border border-black/10"
+            style="scroll-snap-type:x mandatory;" onscroll="updatePhotoCounter(this)">
+            ${photos.map((src, i) => `
+              <img src="${src}" draggable="false" onerror="this.style.display='none'"
+                onclick="${isPreview ? '' : `markActiveBlock('${b.id}'); openLightbox('${b.id}', ${i})`}"
+                class="flex-none w-full h-full object-cover object-center cursor-pointer"
+                style="scroll-snap-align:start; scroll-snap-stop:always;" />
+            `).join('')}
+          </div>
+          ${photos.length > 1 ? `<span class="photo-counter absolute bottom-1 left-1 bg-black/70 text-white text-[10px] font-bold px-1.5 rounded-md pointer-events-none">1/${photos.length}</span>` : ''}
+          <button onclick="event.stopPropagation(); ${isPreview ? '' : `markActiveBlock('${b.id}'); triggerPhotoUpload('${b.id}')`}"
+            class="absolute top-1 right-1 w-5 h-5 bg-purple-600 text-white rounded-full text-[11px] flex items-center justify-center shadow">+</button>
         </div>
       `;
     };
@@ -3212,6 +3443,43 @@
       `;
     }
 
+    if (b.type === 'photo-caption') {
+      const photos = b.photos || [];
+      const caps = Array.isArray(b.captions) ? b.captions : [];
+      const capBox = (idx) => `
+        <textarea rows="1" data-min-h="24" placeholder="설명"
+          oninput="updatePhotoCaption('${b.id}', ${idx}, this.value); autoResizeTextarea(this, 24)"
+          style="color:${theme.subColor};" class="auto-wrap-input w-full text-xs leading-6 text-center mt-1">${esc(caps[idx] || '')}</textarea>
+      `;
+      const items = photos.length === 0 ? `
+        <div class="w-24 shrink-0">
+          <button onclick="${isPreview ? '' : `triggerPhotoUpload('${b.id}')`}"
+            style="border-color:${theme.borderColor}; color:${theme.subColor}; background:${theme.chipBg};"
+            class="w-24 h-24 rounded-xl border border-dashed flex flex-col items-center justify-center text-[11px]">+ 사진</button>
+          ${capBox(0)}
+        </div>
+      ` : photos.map((src, idx) => `
+        <div class="w-24 shrink-0">
+          <div class="relative w-24 h-24 cursor-pointer overflow-hidden rounded-xl border border-black/10"
+            onclick="${isPreview ? '' : `markActiveBlock('${b.id}'); openLightbox('${b.id}', ${idx})`}">
+            <img src="${src}" draggable="false" onerror="this.style.display='none'" class="w-full h-full object-cover object-center" />
+            ${idx === photos.length - 1 && !isPreview ? `
+              <button onclick="event.stopPropagation(); triggerPhotoUpload('${b.id}')"
+                class="absolute top-1 right-1 w-5 h-5 bg-purple-600 text-white rounded-full text-[11px] flex items-center justify-center shadow">+</button>
+            ` : ''}
+          </div>
+          ${capBox(idx)}
+        </div>
+      `).join('');
+      return `
+        <div data-block-id="${b.id}" ${longPressAttr} style="${cardStyle}" class="${cardClass} flex items-start gap-2">
+          ${dragHandle}
+          <div class="flex-1 min-w-0 flex gap-2.5 overflow-x-auto no-scrollbar py-1">${items}</div>
+          ${deleteBtn}
+        </div>
+      `;
+    }
+
     if (b.type === 'split-slim') {
       const half = (done, toggleFn, field, text) => `
         <div class="flex-1 min-w-0 flex items-start gap-1.5">
@@ -3242,7 +3510,7 @@
           <div class="flex items-stretch gap-2">
             <div class="flex items-start gap-1.5 pt-0.5 shrink-0">${dragHandle}${checkBtn}</div>
             ${stretchPhotoThumb(b.photos)}
-            <div class="flex-1 min-w-0 flex flex-col justify-center">${titleArea('text-sm font-bold')}</div>
+            <div class="flex-1 min-w-0 flex flex-col justify-center"><div class="photo-text-inner">${titleArea('text-sm font-bold')}</div></div>
             <div class="flex items-start shrink-0">${deleteBtn}</div>
           </div>
         </div>
@@ -3254,7 +3522,7 @@
         <div data-block-id="${b.id}" ${longPressAttr} style="${cardStyle}" class="${cardClass}">
           <div class="flex items-stretch gap-2">
             <div class="flex items-start gap-1.5 pt-0.5 shrink-0">${dragHandle}${checkBtn}</div>
-            <div class="flex-1 min-w-0 flex flex-col justify-center">${titleArea('text-sm font-bold')}</div>
+            <div class="flex-1 min-w-0 flex flex-col justify-center"><div class="photo-text-inner">${titleArea('text-sm font-bold')}</div></div>
             ${stretchPhotoThumb(b.photos)}
             <div class="flex items-start shrink-0">${deleteBtn}</div>
           </div>
@@ -3482,6 +3750,7 @@
     const note = notes.find(n => n.id === currentNoteId);
     if (note) {
       note.title = val;
+      updateTabIndex();
       saveStateToDB();
     }
   }
@@ -3494,6 +3763,16 @@
       saveStateToDB();
       renderEditor();
     }
+  }
+
+  function updatePhotoCaption(blockId, idx, val) {
+    markActiveBlock(blockId);
+    const block = notes.find(n => n.id === currentNoteId)?.blocks.find(b => b.id === blockId);
+    if (!block) return;
+    if (!Array.isArray(block.captions)) block.captions = [];
+    while (block.captions.length <= idx) block.captions.push('');
+    block.captions[idx] = val;
+    saveStateToDB();
   }
 
   function updateBlockField(blockId, field, val) {
@@ -3812,12 +4091,36 @@
     return notes.find(n => n.id === currentNoteId)?.blocks.find(b => b.id === lightboxBlockId);
   }
 
+  let lbTx = 0;
+  let lbTy = 0;
+
+  function applyLightboxTransform(animate) {
+    const imgEl = $('lightbox-img');
+    imgEl.style.transition = animate ? 'transform 0.18s ease' : 'none';
+    imgEl.style.transform = `translate(${lbTx}px, ${lbTy}px) scale(${lightboxZoom})`;
+  }
+
+  function resetLightboxTransform() {
+    lightboxZoom = 1;
+    lbTx = 0;
+    lbTy = 0;
+  }
+
+  function clampLightboxPan() {
+    const imgEl = $('lightbox-img');
+    const vp = $('lightbox-viewport');
+    const maxX = Math.max(0, (imgEl.clientWidth * lightboxZoom - vp.clientWidth) / 2);
+    const maxY = Math.max(0, (imgEl.clientHeight * lightboxZoom - vp.clientHeight) / 2);
+    lbTx = Math.min(maxX, Math.max(-maxX, lbTx));
+    lbTy = Math.min(maxY, Math.max(-maxY, lbTy));
+  }
+
   function openLightbox(blockId, idx) {
     const block = notes.find(n => n.id === currentNoteId)?.blocks.find(b => b.id === blockId);
     if (!block || !block.photos.length) return;
     lightboxBlockId = blockId;
     lightboxIndex = idx;
-    lightboxZoom = 1;
+    resetLightboxTransform();
     updateLightbox();
     $('lightbox-modal').classList.remove('hidden');
   }
@@ -3826,33 +4129,23 @@
     const block = getLightboxBlock();
     if (!block || !block.photos.length) { closeLightbox(); return; }
     if (lightboxIndex >= block.photos.length) lightboxIndex = block.photos.length - 1;
-    const imgEl = $('lightbox-img');
-    imgEl.src = block.photos[lightboxIndex];
-    imgEl.style.transform = `scale(${lightboxZoom})`;
-    $('lightbox-zoom-label').textContent = `${Math.round(lightboxZoom * 100)}%`;
+    $('lightbox-img').src = block.photos[lightboxIndex];
     $('lightbox-counter').textContent = `${lightboxIndex + 1} / ${block.photos.length}`;
-  }
-
-  function changeLightboxZoom(delta) {
-    lightboxZoom = Math.min(3.0, Math.max(0.6, +(lightboxZoom + delta).toFixed(1)));
-    updateLightbox();
-  }
-
-  function resetLightboxZoom() {
-    lightboxZoom = 1;
-    updateLightbox();
+    applyLightboxTransform(false);
   }
 
   function toggleDoubleTapZoom() {
-    lightboxZoom = lightboxZoom > 1 ? 1 : 2;
-    updateLightbox();
+    if (lightboxZoom > 1) resetLightboxTransform();
+    else { lightboxZoom = 2.5; lbTx = 0; lbTy = 0; }
+    applyLightboxTransform(true);
   }
 
   function deleteCurrentLightboxPhoto() {
     const block = getLightboxBlock();
     if (!block || !block.photos.length) return;
     block.photos.splice(lightboxIndex, 1);
-    lightboxZoom = 1;
+    if (Array.isArray(block.captions)) block.captions.splice(lightboxIndex, 1);
+    resetLightboxTransform();
     saveStateToDB();
     renderEditor();
     if (block.photos.length === 0) closeLightbox();
@@ -3863,16 +4156,97 @@
     const block = getLightboxBlock();
     if (!block) return;
     lightboxIndex = (lightboxIndex + dir + block.photos.length) % block.photos.length;
-    lightboxZoom = 1;
+    resetLightboxTransform();
     updateLightbox();
   }
   const prevLightboxImg = () => stepLightbox(-1);
   const nextLightboxImg = () => stepLightbox(1);
 
   function closeLightbox() {
-    lightboxZoom = 1;
+    resetLightboxTransform();
     $('lightbox-modal').classList.add('hidden');
   }
+
+  // 사진 전용 핀치 확대 / 이동 / 더블탭 / 좌우 스와이프 (페이지 자체는 확대되지 않음)
+  (function initLightboxGestures() {
+    const vp = $('lightbox-viewport');
+    let mode = null; // 'pinch' | 'pan' | 'swipe'
+    let st = {};
+    let lastTap = 0;
+    const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    const center = (t) => {
+      const r = vp.getBoundingClientRect();
+      return { x: (t[0].clientX + t[1].clientX) / 2 - (r.left + r.width / 2), y: (t[0].clientY + t[1].clientY) / 2 - (r.top + r.height / 2) };
+    };
+
+    vp.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        const c = center(e.touches);
+        mode = 'pinch';
+        st = { d: dist(e.touches[0], e.touches[1]), s: lightboxZoom, cx: c.x, cy: c.y, tx: lbTx, ty: lbTy };
+      } else if (e.touches.length === 1) {
+        const t = e.touches[0];
+        mode = lightboxZoom > 1 ? 'pan' : 'swipe';
+        st = { x: t.clientX, y: t.clientY, tx: lbTx, ty: lbTy, moved: false };
+      }
+    }, { passive: true });
+
+    vp.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (mode === 'pinch' && e.touches.length === 2) {
+        const c = center(e.touches);
+        const s = Math.min(5, Math.max(1, st.s * dist(e.touches[0], e.touches[1]) / st.d));
+        const ratio = s / st.s;
+        lightboxZoom = s;
+        lbTx = c.x - (st.cx - st.tx) * ratio;
+        lbTy = c.y - (st.cy - st.ty) * ratio;
+        clampLightboxPan();
+        applyLightboxTransform(false);
+      } else if (e.touches.length === 1 && (mode === 'pan' || mode === 'swipe')) {
+        const t = e.touches[0];
+        const dx = t.clientX - st.x;
+        const dy = t.clientY - st.y;
+        if (Math.abs(dx) + Math.abs(dy) > 8) st.moved = true;
+        if (mode === 'pan') {
+          lbTx = st.tx + dx;
+          lbTy = st.ty + dy;
+          clampLightboxPan();
+          applyLightboxTransform(false);
+        }
+      }
+    }, { passive: false });
+
+    vp.addEventListener('touchend', (e) => {
+      if (e.touches.length > 0) {
+        if (mode === 'pinch') {
+          const t = e.touches[0];
+          mode = 'pan';
+          st = { x: t.clientX, y: t.clientY, tx: lbTx, ty: lbTy, moved: true };
+        }
+        return;
+      }
+      if (lightboxZoom < 1.05) { resetLightboxTransform(); applyLightboxTransform(true); }
+
+      if (mode === 'swipe' && st.moved && lightboxZoom === 1) {
+        const t = e.changedTouches[0];
+        const dx = t.clientX - st.x;
+        const dy = t.clientY - st.y;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) stepLightbox(dx < 0 ? 1 : -1);
+      } else if ((mode === 'swipe' || mode === 'pan') && !st.moved) {
+        const now = Date.now();
+        if (now - lastTap < 300) {
+          e.preventDefault();
+          toggleDoubleTapZoom();
+          lastTap = 0;
+        } else {
+          lastTap = now;
+        }
+      }
+      mode = null;
+    }, { passive: false });
+
+    vp.addEventListener('touchcancel', () => { mode = null; }, { passive: true });
+  })();
 
   // ================= 앱 시작: 저장된 데이터 및 공유방/개인 공간 복원 =================
   (async function bootstrapApp() {
@@ -3888,6 +4262,7 @@
         savedShareRooms.push(room);
       }
       activeShareRoom = room;
+      lastSharedRoomId = room.roomId;
       saveProfilesMeta();
       try { history.replaceState(null, '', window.location.pathname); } catch (_) {}
     }
